@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>STG 4th Ed. Clinical CDS App (All Ch. 8–18 Diagnoses Complete)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      background: #ffffff;
+      color: #111827;
+      overflow-x: hidden;
+    }
+    .app {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      background: #ffffff;
+      padding: 14px;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.15rem; margin: 0 0 4px; color: #0f4c81; }
+    .sub { font-size: 0.81rem; color: #4b5563; margin-bottom: 12px; }
+    .pill-usage { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .nav-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+    .direct-dx-card { border: 1.5px solid #0f766e; background: #f0fdfa; }
+    .card h3 { margin: 12px 0 6px; font-size: 0.95rem; color: #1f2937; }
+    .card h3:first-child { margin-top: 0; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 6px 0 3px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    textarea { min-height: 68px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 9px; font-size: 0.96rem; font-weight: 700; cursor: pointer; background: #0f4c81; color: #fff; margin-top: 8px; touch-action: manipulation; }
+    .btn-direct { background: #0f766e; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { padding: 8px 12px; border-radius: 20px; border: 1px solid #94a3b8; background: #fff; font-size: 0.84rem; cursor: pointer; touch-action: manipulation; }
+    .chip.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+    .badge-direct { background: #ccfbf1; color: #0f766e; }
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .plan-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; background: #fff; }
+    ul { margin: 6px 0 12px; padding-left: 18px; }
+    li { margin-bottom: 6px; font-size: 0.9rem; line-height: 1.4; }
+    .note-warn { font-size: 0.78rem; color: #6b7280; margin-top: 10px; }
+    .cc-tag { font-size: 0.82rem; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .alert-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.86rem; }
+    .teach-box { background: #f0f9ff; border: 1px solid #bae6fd; color: #0c4a6e; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.88rem; }
+    .final-dx-box { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 9px; padding: 10px; margin-top: 10px; font-size: 0.9rem; }
+    .lock-banner { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .export-box { background: #111827; color: #f9fafb; border-radius: 8px; padding: 10px; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; margin-top: 8px; }
+    .copy-status { font-size: 0.84rem; color: #065f46; font-weight: 700; margin-top: 6px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .nav-tabs, .top-bar .pill-usage, #step4 .btn, .copy-status { display: none !important; }
+      .app { box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div>
+        <h1>STG 4th Ed. Clinical CDS App (All Ch. 8–18 Diagnoses Complete)</h1>
+        <div class="sub">Ch. 8 Infectious (Giardiasis, Amebiasis, Malaria, Typhoid, TB, HIV), Ch. 9 Kidney (9.1–9.7), Ch. 10 Rheum (10.1–10.6), Ch. 11 Neuro (11.1–11.9), Ch. 12 Onc (12.1–12.6), Ch. 13 Psych (13.1–13.7), Ch. 14 Resp (14.1–14.4), Ch. 15 Emerg (15.1–15.11)</div>
+      </div>
+      <div id="usagePill" class="pill-usage">Cases Completed: 0</div>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" onclick="switchView('clinicalView', this)">Clinical Workflow</button>
+      <button type="button" class="tab-btn" onclick="switchView('subView', this)">Usage & Billing</button>
+      <button type="button" class="tab-btn" onclick="switchView('adminView', this)">Owner Update</button>
+    </div>
+
+    <div id="clinicalView" class="view active">
+      <div id="step1" class="step active">
+        <span class="badge">Page 1 • Full Case Input OR 2-Page Direct Diagnosis</span>
+        <div class="card">
+          <h3>1. Patient Demographics & Ward (Optional)</h3>
+          <div class="row">
+            <div><label for="age">Age (Optional)</label><input id="age" type="text" placeholder="e.g. 28 or 4 months" /></div>
+            <div><label for="weight">Weight kg (Optional)</label><input id="weight" type="number" step="0.1" placeholder="e.g. 60 or 12" /></div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="sex">Sex (Optional)</label>
+              <select id="sex">
+                <option value="">Not specified</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+            </div>
+            <div>
+              <label for="ward">Ward / Chapter Section (Optional)</label>
+              <select id="ward">
+                <option value="">Auto / All Chapters</option>
+                <option value="medical">Ch. 8 Infectious & General Medical</option>
+                <option value="kidney_urinary">Ch. 9: Kidney & Urinary Tract (510–569)</option>
+                <option value="rheumatology">Ch. 10: Rheumatologic Disorders (570–593)</option>
+                <option value="neurology">Ch. 11: Neurological Disorders (594–632)</option>
+                <option value="oncology">Ch. 12: Oncology (633–654)</option>
+                <option value="psychiatry">Ch. 13: Psychiatric Disorders (655–673)</option>
+                <option value="respiratory">Ch. 14: Respiratory Disorders (674–693)</option>
+                <option value="emergency">Ch. 15: Emergency Conditions (694–722)</option>
+                <option value="pediatrics">Ch. 16: Pediatrics & Neonatal (734–918)</option>
+                <option value="sti">Ch. 17: STI (919–951)</option>
+                <option value="dermatology">Ch. 18: Skin Diseases (952–987)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Vital Signs (Optional if using Direct Diagnosis)</h3>
+          <div class="row">
+            <div><label for="bp">BP (mmHg)</label><input id="bp" type="text" placeholder="e.g. 110/70" /></div>
+            <div><label for="pr">PR</label><input id="pr" type="text" placeholder="84" /></div>
+          </div>
+          <div class="row">
+            <div><label for="rr">RR</label><input id="rr" type="text" placeholder="16" /></div>
+            <div><label for="temp">Temp (°C)</label><input id="temp" type="text" placeholder="36.8" /></div>
+          </div>
+          <div><label for="spo2">SpO2 (%)</label><input id="spo2" type="text" placeholder="97" /></div>
+        </div>
+
+        <div class="card">
+          <h3>3. Chief Complaint & Duration (For 4-Page Guided Flow)</h3>
+          <label for="cc">ዋና የህመም ቅሬታ (Chief Complaint)</label>
+          <textarea id="cc" placeholder="ለምሳሌ፡ Giardiasis, Amebiasis, AKI, CKD, Electrolyte Abnormalities, Glomerular Diseases, BPH, Urinary Incontinence, Urolithiasis, Connective Tissue Diseases, Gout, Osteoarthritis, SLE, Raynaud's Phenomenon, RA, Dementia, Headache, Movement Disorders, Seizure/Epilepsy, Cerebrovascular Disease, Vertigo, GBS, Bell's Palsy, Low Back Pain, Breast/Cervical/Colorectal/HCC/Prostate/Ovarian Cancer, Anxiety/PTSD/OCD, Depression, Bipolar, Schizophrenia, Suicide/Self-Harm, Delirium, Substance Related Disorders, Cough, Obstructive Lung Diseases, Pneumonia, Bronchiectasis, Triage, General Emergencies, Acute Respiratory Failure, Altered Mental Status/Coma, Anaphylaxis, Cardiac Arrest, Hypoglycemia, Shock, Trauma, Poisoning/Overdose, Environmental Emergencies..."></textarea>
+          <label for="ccDuration">የህመሙ ቆይታ (Duration)</label>
+          <input id="ccDuration" type="text" placeholder="ለምሳሌ፡ 3 days, 2 weeks" />
+          <button type="button" class="btn" id="step1NextBtn" onclick="goStep2(); return false;">Chief Complaint / Vitals Enter →</button>
+        </div>
+
+        <div class="card direct-dx-card">
+          <h3>4. Direct Diagnosis (2-Page Shortcut — Skip Full Chief Complaint & Vitals)</h3>
+          <p style="font-size:0.8rem;color:#115e59;margin:0 0 6px;">በምዕራፍ 8 እና በምዕራፍ 9–18 ውስጥ ያለ ማንኛውንም Diagnosis እዚህ ሲያስገቡ፣ በቀጥታ ወደ <strong>Page 2 (Treatment & Non-Pharmacological Care)</strong> ይሄዳል።</p>
+          <label for="directDiagnosis">የራስዎ Diagnosis (Enter Diagnosis Directly)</label>
+          <input id="directDiagnosis" type="text" placeholder="ለምሳሌ፡ 9.1 AKI, 9.2 CKD, 9.3 Electrolyte Abnormalities, 10.2 Gout, 11.5 Stroke, 12.1 Breast Cancer, 13.2 Depression, 14.2 Obstructive Lung, 15.8 Shock..." />
+          <label for="directDuration">ቆይታ / Notes (Optional)</label>
+          <input id="directDuration" type="text" placeholder="ለምሳሌ፡ 4 days, adult, acute..." />
+          <button type="button" class="btn btn-direct" id="directDxEnterBtn" onclick="goDirectPage2(); return false;">Direct Diagnosis Enter → (Page 2)</button>
+        </div>
+      </div>
+
+      <div id="step2" class="step">
+        <span class="badge">Step 2 of 4 • Characterizing & Associated Signs/Symptoms</span>
+        <div class="card">
+          <div id="ccContextBanner" class="cc-tag"></div>
+          <h3>የተመረጡ Signs & Symptoms ቀጥታ ወደ Diagnosis ይመራሉ — ምልክቶችን ምረጥ (Click)</h3>
+          <div id="symptomChips" class="chips"></div>
+        </div>
+        <button type="button" class="btn" onclick="goStep3(); return false;">Enter →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1'); return false;">← Back</button>
+      </div>
+
+      <div id="step3" class="step">
+        <span class="badge">Step 3 of 4 • Related Investigations (Multi-Select Enabled)</span>
+        <div class="card">
+          <div id="invContextBanner" class="cc-tag"></div>
+          <h3>ከዚህ Chief Complaint እና Signs/Symptoms ጋር የተያያዙ ምርመራዎች</h3>
+          <p style="font-size:0.8rem;color:#4b5563;margin:0;">በእያንዳንዱ ምርመራ ውስጥ ሁለትና ከዚያ በላይ ውጤቶችን (chips) በአንድ ጊዜ መምረጥ ይችላሉ፤ ውጤት ያስገቡ ወይም በ <code>None</code> ይተዉ።</p>
+        </div>
+        <div id="investigationList"></div>
+        <div class="card">
+          <h3>ተጨማሪ ነጠላ ምርመራ ጨምር (Optional)</h3>
+          <select id="extraInvSelect">
+            <option value="">-- Select additional single investigation --</option>
+          </select>
+          <button type="button" class="btn btn-secondary" onclick="addExtraInvestigation(); return false;">+ Add Investigation</button>
+        </div>
+        <button type="button" class="btn" onclick="goStep4(); return false;">Enter →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step2'); return false;">← Back</button>
+      </div>
+
+      <div id="step4" class="step">
+        <span id="step4Badge" class="badge">Step 4 of 4 • STG 4th Ed. Teaching & Clinical Summary</span>
+        <div class="card" id="finalSummary"></div>
+        <button type="button" class="btn" onclick="copySummaryText(); return false;">Copy Clinical Summary</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print(); return false;">Print / Save PDF</button>
+        <p id="copyStatusMsg" class="copy-status"></p>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1'); return false;">← Back to Page 1</button>
+        <button type="button" class="btn" onclick="resetApp(); return false;">New Patient Case</button>
+      </div>
+    </div>
+
+    <div id="subView" class="view">
+      <div class="card">
+        <h3>Usage-Based & Subscription Plans (ETB • Chapa / Telebirr)</h3>
+        <p id="usageDetailText" style="font-size:0.86rem;color:#374151;"></p>
+        <div class="plan-grid">
+          <div class="plan-box"><strong>Case Pack (25 Cases)</strong><br/>Usage Metered • 100 ETB<button type="button" class="btn" onclick="selectPlan('Case Pack (25 Cases — 100 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Weekly Pass</strong><br/>7 Days • 150 ETB<button type="button" class="btn" onclick="selectPlan('Weekly Pass (7 Days — 150 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Monthly Plan</strong><br/>30 Days • 450 ETB<button type="button" class="btn" onclick="selectPlan('Monthly Plan (30 Days — 450 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Annual Plan</strong><br/>365 Days • 4,000 ETB<button type="button" class="btn" onclick="selectPlan('Annual Plan (365 Days — 4,000 ETB)')">Select</button></div>
+        </div>
+        <p id="planStatus" style="margin-top:10px;font-size:0.88rem;color:#0369a1;"></p>
+        <p class="note-warn">Connect backend /api/subscriptions/checkout and /api/usage/consume with Chapa/Telebirr webhooks for enforced metering.</p>
+      </div>
+    </div>
+
+    <div id="adminView" class="view">
+      <div class="card">
+        <h3>Owner-Only STG 4th Edition Update Format</h3>
+        <div id="ownerLockSection">
+          <div class="lock-banner"><strong>Owner Access Protected:</strong> Enter your Owner PIN (Initial PIN: <code>2026</code>).</div>
+          <label for="ownerPinInput">Owner PIN</label>
+          <input id="ownerPinInput" type="password" placeholder="Enter Owner PIN" />
+          <button type="button" class="btn" onclick="unlockOwnerPanel()">Unlock Owner Panel</button>
+          <p id="ownerLockMsg" style="margin-top:8px;font-size:0.86rem;color:#b91c1c;"></p>
+        </div>
+        <div id="ownerEditorSection" style="display:none;">
+          <p style="font-size:0.84rem;color:#065f46;font-weight:700;">Owner Mode Unlocked</p>
+          <label for="admWard">Ward / Section</label>
+          <select id="admWard">
+            <option value="medical">Ch. 8 Infectious & General Medical</option>
+            <option value="kidney_urinary">Ch. 9: Kidney & Urinary Tract</option>
+            <option value="rheumatology">Ch. 10: Rheumatologic Disorders</option>
+            <option value="neurology">Ch. 11: Neurological Disorders</option>
+            <option value="oncology">Ch. 12: Oncology</option>
+            <option value="psychiatry">Ch. 13: Psychiatric Disorders</option>
+            <option value="respiratory">Ch. 14: Respiratory Disorders</option>
+            <option value="emergency">Ch. 15: Emergency Conditions</option>
+            <option value="pediatrics">Ch. 16: Pediatrics & Neonatal</option>
+            <option value="sti">Ch. 17: STI</option>
+            <option value="dermatology">Ch. 18: Skin Diseases</option>
+          </select>
+          <label for="admTitle">Section / Condition Title</label>
+          <input id="admTitle" type="text" placeholder="e.g. Updated STG 4th Ed. Protocol Title" />
+          <label for="admNote">First-Line / Second-Line / Surgical / Care Note</label>
+          <textarea id="admNote" placeholder="Enter STG 4th Edition update note..."></textarea>
+          <button type="button" class="btn" onclick="saveAdminStg()">Save & Generate Update Format</button>
+          <p id="adminMsg" style="margin-top:8px;font-size:0.88rem;color:#047857;"></p>
+          <label for="newOwnerPin">Change Owner PIN (Optional)</label>
+          <input id="newOwnerPin" type="text" placeholder="Enter new Owner PIN (e.g. 8899)" />
+          <button type="button" class="btn btn-secondary" onclick="changeOwnerPin()">Update Owner PIN</button>
+          <button type="button" class="btn btn-secondary" onclick="lockOwnerPanel()">Lock Owner Panel</button>
+          <div id="updateExportSnippet" class="export-box">No custom update generated yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_SINGLE_INVESTIGATIONS = [
+      { id: "stool", name: "Stool Microscopy, Ova/Cysts/Trophozoites & Occult Blood", options: ["None", "Giardia lamblia (trophozoites/cysts)", "Entamoeba histolytica (hematophagous trophozoites/cysts)", "Helminths / Ova / Other protozoa", "RBCs / Mucus / Pus cells / Occult blood", "Normal"], placeholder: "Enter stool microscopy, cysts/trophozoites, blood/mucus..." },
+      { id: "renal_rft", name: "RFT (Creatinine / Urea / eGFR / Electrolytes)", options: ["None", "Elevated Creatinine / Urea (AKI/CKD)", "Hyperkalemia / Hypokalemia", "Hyponatremia / Hypernatremia", "Calcium / Phosphate / Acid-Base abnormality", "Normal"], placeholder: "Enter Cr, Urea, eGFR, Na+, K+, Ca2+, PO4, HCO3..." },
+      { id: "urinalysis", name: "Urinalysis, Urine Microscopy & Protein/Albumin", options: ["None", "Proteinuria / Albuminuria", "RBC casts / Dysmorphic RBCs / Hematuria", "WBC / Nitrites positive", "Crystals / Stone clue", "Normal"], placeholder: "Enter dipstick, protein/creatinine ratio, casts, crystals..." },
+      { id: "surg_imaging", name: "Abdominal / Liver / Renal / Prostate / Pelvic / Limb Ultrasound or CT", options: ["None", "Liver abscess / Hepatomegaly / Ascites", "Hydronephrosis / Stone / Enlarged Prostate", "Adnexal / Ectopic / PID / Bowel / Mass", "Synovitis / Effusion / Fracture / Abscess", "Normal"], placeholder: "Enter US/CT/MRI/Doppler findings & volumes..." },
+      { id: "cbc", name: "CBC / ESR / CRP / Coagulation / Uric Acid", options: ["None", "Anemia (Low Hb)", "Leukocytosis / Cytopenia", "Elevated ESR / CRP", "Elevated Serum Uric Acid", "Normal"], placeholder: "Enter Hb, WBC, Platelets, ESR, CRP, Uric acid, INR..." },
+      { id: "hepatic_lft", name: "LFT (AST / ALT / ALP / Bilirubin / Albumin)", options: ["None", "Elevated AST / ALT / ALP", "Elevated Bilirubin / Low Albumin", "Viral hepatitis / Cirrhosis / Liver abscess clue", "Normal"], placeholder: "Enter AST, ALT, ALP, Bilirubin, Albumin, INR..." },
+      { id: "malaria", name: "Malaria Test (RDT / Blood Film)", options: ["None", "Plasmodium falciparum", "Plasmodium vivax", "Mixed (P. falciparum + P. vivax)", "Negative"], placeholder: "Enter malaria RDT/smear/parasite density..." },
+      { id: "rvs", name: "RVS / HIV & STI Serology (RPR/VDRL/TPHA)", options: ["None", "HIV Positive", "RPR / VDRL / TPHA Reactive (Syphilis)", "HBsAg / Anti-HCV Positive", "Negative"], placeholder: "Enter HIV, RPR titer, TPHA, CD4/VL..." },
+      { id: "sti_swab", name: "Urethral / Vaginal / Ulcer Microscopy & Gram Stain / Wet Mount", options: ["None", "Gram-negative intracellular diplococci (Gonorrhea)", "Trichomonas / Clue cells / Candida", "Pus cells ≥5/HPF (NGU/Cervicitis)", "Normal"], placeholder: "Enter Gram stain, KOH, wet mount, pH..." },
+      { id: "skin_micro", name: "Skin Scraping (KOH) / Gram Stain / Tzanck / Wood Lamp", options: ["None", "Fungal hyphae / spores (KOH Positive)", "Bacterial cocci / pus", "Scabies mites / burrows", "Depigmented Wood's lamp enhancement (Vitiligo)", "Normal"], placeholder: "Enter KOH, skin scraping, biopsy/patch note..." },
+      { id: "rheum_panel", name: "Autoimmune / Serology & Synovial Fluid", options: ["None", "ANA / Anti-dsDNA positive", "RF / Anti-CCP positive", "Low C3 / C4", "Inflammatory / Crystal synovial fluid", "Normal"], placeholder: "Enter ANA, anti-dsDNA, RF, anti-CCP, complement, joint fluid..." },
+      { id: "brain_ct", name: "Brain CT / MRI / EEG / EMG-NCS / LP", options: ["None", "Ischemic stroke / infarct", "Intracerebral / SAH hemorrhage", "Epileptiform / Mass / Neuropathy / Meningitis finding", "Normal"], placeholder: "Enter CT/MRI/EEG/NCS/CSF findings..." },
+      { id: "ecg", name: "ECG & Cardiac Biomarkers / Echo", options: ["None", "Peaked T / wide QRS (Hyperkalemia)", "Arrhythmia / Ischemia / ST-T change", "QT prolongation / Conduction block", "Normal"], placeholder: "Enter ECG rhythm, intervals, ST-T, troponin/echo..." },
+      { id: "cxr", name: "Chest X-Ray & Pulmonary Function / ABG", options: ["None", "Consolidation / Infiltrate", "Hyperinflation / Air trapping (COPD/Asthma)", "Bronchiectasis / Cavitation / Effusion / Mass", "Hypoxemia / Hypercapnia / Acidosis (ABG)", "Normal"], placeholder: "Enter CXR, spirometry FEV1/FVC, ABG pH/PaO2/PaCO2..." },
+      { id: "rbg", name: "RBG / Ketones / Toxicology & Tumor Markers", options: ["None", "Hypoglycemia (<70 mg/dL)", "Hyperglycemia / DKA", "Positive toxicology / drug level", "Elevated tumor marker (AFP/CEA/CA-125/PSA)", "Normal"], placeholder: "Enter RBG, ketones, toxin/drug screen, AFP/CEA/CA-125/PSA..." },
+      { id: "sputum_tb", name: "Sputum AFB / GeneXpert / Gram Stain & Culture", options: ["None", "MTB / AFB positive", "Bacterial pathogen / Culture positive", "Negative"], placeholder: "Enter sputum/blood/urine/wound microbiology..." }
+    ];
+
+    const infectiousPlans = {
+      id_8_12a_giardiasis: {
+        diagnosis: "STG 8.12 / Ch. 8 Protozoal Intestinal Infection: Giardiasis (Giardia lamblia / duodenalis)",
+        clues: "Subacute or chronic foul-smelling, greasy/steatorrheic or watery non-bloody diarrhea, bloating, flatulence, abdominal cramps, nausea, weight loss, or stool cysts/trophozoites.",
+        rationale: "Treat Giardia lamblia with antiprotozoal therapy (Tinidazole or Metronidazole), rehydrate if needed, and prevent faeco-oral transmission.",
+        firstLine: ["Tinidazole (2 g PO single dose for adults; 50 mg/kg PO single dose for ${wt} in children) OR Metronidazole (250–500 mg PO TID x 5–7 days adults; 15 mg/kg/day divided TID x 5–7 days for ${wt}) + ORS/fluids if dehydrated • Route: PO • Duration: Single dose (Tinidazole) or 5–7 days (Metronidazole)."],
+        secondLine: ["Alternative nitroimidazole or Albendazole/Nitazoxanide per availability/STG if persistent symptoms or reinfection occurs • Route: PO • Duration: 3–7 days."],
+        surgical: "No surgical treatment.",
+        nutrition: "Maintain hydration and easily digestible meals; temporary lactose reduction if transient post-giardia lactose intolerance occurs.",
+        nonPharm: "Boil/treat drinking water, wash hands with soap after toilet/diaper change and before eating, and screen symptomatic household contacts."
+      },
+      id_8_12b_amebiasis: {
+        diagnosis: "STG 8.12 / Ch. 8 Protozoal Infection: Amebiasis (Entamoeba histolytica — Intestinal / Amebic Liver Abscess)",
+        clues: "Bloody/mucoid diarrhea with abdominal cramps/tenesmus (amebic dysentery) OR right upper quadrant pain, fever, tender hepatomegaly, and stool hematophagous trophozoites/cysts or liver abscess imaging.",
+        rationale: "Treat invasive tissue trophozoites with Metronidazole or Tinidazole, followed by a luminal cysticide (Paromomycin or Diloxanide furoate) to eradicate intestinal carriage and prevent relapse.",
+        firstLine: ["Invasive Intestinal / Amebic Liver Abscess: Metronidazole (500–750 mg PO/IV TID x 7–10 days adults; 30–50 mg/kg/day for ${wt} x 7–10 days) OR Tinidazole (2 g/day PO x 3–5 days) PLUS Luminal Agent after completion: Paromomycin (25–35 mg/kg/day PO divided TID x 7 days) or Diloxanide furoate • Route: PO/IV • Duration: 7–10 days tissue agent + luminal eradication."],
+        secondLine: ["Aspiration/drainage of large or left-lobe/impending-rupture liver abscess or ICU care if peritonitis/perforation occurs • Route: IV / Percutaneous • Duration: Per clinical response."],
+        surgical: "Obtain urgent surgical/interventional review if amebic liver abscess threatens rupture, fails medical therapy, or causes peritonitis/bowel perforation.",
+        nutrition: "Maintain ORS/IV hydration and light, high-protein, high-calorie nutrition as tolerated.",
+        nonPharm: "Use safe drinking water, proper sanitation/latrines, thorough handwashing, and monitor fever, abdominal pain, and stool clearance."
+      }
+    };
+
+    const chapter9To15Plans = {
+      /* ================= CHAPTER 9: KIDNEY AND URINARY TRACT DISORDERS (510–569) ================= */
+      aki: {
+        title: "9.1. ACUTE KIDNEY INJURY (AKI)",
+        pages: "Page 510",
+        clues: "Abrupt rise in serum creatinine, oliguria/anuria, volume depletion/sepsis/nephrotoxins or urinary tract obstruction, and electrolyte/acid-base/fluid overload red flags.",
+        rationale: "Identify and reverse prerenal, intrinsic, and postrenal causes early, stop nephrotoxins, optimize hemodynamics/fluids, adjust renally cleared drug doses, and dialyze for refractory indications.",
+        firstLine: ["Stop nephrotoxins (NSAIDs, aminoglycosides, contrast); restore renal perfusion with IV isotonic crystalloids if hypovolemic (avoiding fluid overload) + relieve urinary tract obstruction • Route: IV/Catheter • Duration: Immediate & until renal recovery."],
+        secondLine: ["Urgent Renal Replacement Therapy (Hemodialysis/Peritoneal Dialysis) for refractory hyperkalemia, severe metabolic acidosis, fluid overload/pulmonary edema, or uremic encephalopathy/pericarditis • Route: Dialysis • Duration: Per nephrology."],
+        surgical: "Urgent urinary catheterization or urologic decompression (nephrostomy/stent) if postrenal obstruction/hydronephrosis is present.",
+        nutrition: "Avoid excess potassium, phosphate, and sodium; provide adequate energy and tailored protein based on catabolism/dialysis.",
+        nonPharm: "Strict daily weight, fluid balance, urine output, BP, RFT, and electrolytes; avoid nephrotoxins."
+      },
+      ckd: {
+        title: "9.2. CHRONIC KIDNEY DISEASE (CKD)",
+        pages: "Page 514",
+        clues: "GFR <60 mL/min/1.73 m² or markers of kidney damage (albuminuria, abnormal sediment, imaging) for ≥3 months, plus anemia, CKD-MBD, hypertension, or diabetes.",
+        rationale: "Slow CKD progression with BP/glycemic control and ACEi/ARB (when indicated), treat complications (anemia, mineral-bone disorder, acidosis), and prepare for renal replacement therapy.",
+        firstLine: ["ACE inhibitor or ARB (titrated with RFT/K+ monitoring, especially with proteinuria/diabetes) + BP control + oral Sodium Bicarbonate if metabolic acidosis + Iron/Erythropoietin & Calcium/Vitamin D per CKD stage • Route: PO/SC • Duration: Long-term/lifelong."],
+        secondLine: ["Nephrology co-management, RRT access planning, and Hemodialysis/Peritoneal Dialysis/Kidney Transplantation when stage 5 or uremic symptoms develop • Route: PO/Dialysis • Duration: Long-term."],
+        surgical: "AV fistula creation or peritoneal dialysis catheter placement ahead of dialysis initiation; urologic evaluation if obstructive uropathy.",
+        nutrition: "Low-sodium diet (<2 g/day sodium); moderate protein (0.6–0.8 g/kg/day in non-dialysis CKD; higher if on dialysis); restrict potassium and phosphate when elevated.",
+        nonPharm: "Monitor eGFR, UACR, BP, Hb, Ca/PO4/PTH, and K+ regularly; avoid NSAIDs and adjust renally cleared medications."
+      },
+      electrolytes: {
+        title: "9.3. ELECTROLYTE ABNORMALITIES",
+        pages: "Page 521",
+        clues: "Dyskalemia (hyperkalemia/hypokalemia), dysnatremia (hyponatremia/hypernatremia), or calcium/magnesium/phosphate disturbances with neuromuscular, cardiac, or CNS signs.",
+        rationale: "Correct life-threatening arrhythmias, seizures, or cerebral edema safely at controlled rates while treating the underlying cause and monitoring ECG and serial electrolytes.",
+        firstLine: ["Hyperkalemia: IV Calcium Gluconate + Regular Insulin + Dextrose / Salbutamol + potassium removal. Hypokalemia: Oral or controlled IV Potassium Chloride with ECG/K+ monitoring. Dysnatremia: Volume-guided isotonic/hypotonic fluids or hypertonic saline ONLY for severe acute symptomatic hyponatremia • Route: IV/PO • Duration: Acute correction & monitoring."],
+        secondLine: ["Hemodialysis for severe refractory hyperkalemia or oliguric AKI; specialist evaluation for SIADH, adrenal/thyroid, or refractory electrolyte loss • Route: IV/Dialysis • Duration: Per response."],
+        surgical: "No direct surgery unless underlying endocrine/parathyroid or surgical GI/urologic loss requires intervention.",
+        nutrition: "Adjust dietary potassium, sodium, or fluid intake according to the specific electrolyte abnormality and renal status.",
+        nonPharm: "Continuous ECG monitoring in hyperkalemia/hypokalemia; avoid overly rapid sodium correction (>8–10 mEq/L in 24h in chronic hyponatremia)."
+      },
+      glomerular: {
+        title: "9.4. GLOMERULAR DISEASES",
+        pages: "Page 543",
+        clues: "Nephrotic syndrome (heavy proteinuria, hypoalbuminemia, edema, hyperlipidemia) or nephritic syndrome (hematuria, RBC casts, hypertension, oliguria/AKI).",
+        rationale: "Control edema, hypertension, and proteinuria; treat underlying infections/autoimmune causes; and use immunosuppressive therapy per glomerular subtype.",
+        firstLine: ["Diuretic (Furosemide) for edema + ACE inhibitor/ARB for proteinuria/BP + Prednisolone (for steroid-responsive nephrotic/glomerular disease per protocol) + Statin if persistent hyperlipidemia • Route: PO/IV • Duration: Per glomerular protocol."],
+        secondLine: ["Second-line immunosuppressants or renal biopsy/nephrology referral for resistant/crescentic disease • Route: PO/IV • Duration: Per specialist."],
+        surgical: "Percutaneous renal biopsy by nephrology when indicated for diagnosis/prognosis.",
+        nutrition: "Restrict dietary sodium and fluids in edema/hypertension; ensure adequate protein (avoiding excess protein load) and healthy fats.",
+        nonPharm: "Daily weight, BP, proteinuria, serum albumin, RFT, and infection/thromboembolism vigilance."
+      },
+      bph: {
+        title: "9.5. BENIGN PROSTATIC HYPERPLASIA (BPH)",
+        pages: "Page 552",
+        clues: "Older male with lower urinary tract symptoms (hesitancy, weak stream, nocturia, frequency, urgency, incomplete emptying) and smooth enlarged prostate.",
+        rationale: "Rule out prostate cancer/UTI/retention; relieve bladder outlet obstruction with alpha-blockers and reduce prostate volume with 5-alpha reductase inhibitors for larger prostates.",
+        firstLine: ["Alpha-1 blocker (Tamsulosin 0.4 mg PO once daily or Prazosin/Doxazosin) for rapid symptom relief; add 5-alpha reductase inhibitor (Finasteride 5 mg PO once daily) if enlarged prostate/high progression risk • Route: PO • Duration: Ongoing chronic therapy."],
+        secondLine: ["Combination alpha-blocker + 5-ARI or antimuscarinic/mirabegron (if persistent storage symptoms after ruling out high post-void residual) • Route: PO • Duration: Ongoing."],
+        surgical: "Transurethral resection of the prostate (TURP) or prostatectomy for refractory urinary retention, recurrent UTI/stones, bladder decompensation, or renal impairment.",
+        nutrition: "Limit evening fluids and caffeine/alcohol to reduce nocturia and urgency.",
+        nonPharm: "Double voiding, timed voiding, avoid decongestants/anticholinergics that worsen retention, and periodic symptom & PSA/DRE review."
+      },
+      urinary_incontinence: {
+        title: "9.6. URINARY INCONTINENCE (UI)",
+        pages: "Page 558",
+        clues: "Involuntary urine leakage classified as stress (cough/sneeze/exertion), urge/overactive bladder (sudden urge + leakage), mixed, or overflow.",
+        rationale: "Exclude reversible causes (UTI, constipation, medications, diabetes, prolapse/obstruction) and start conservative pelvic/bladder training before pharmacotherapy.",
+        firstLine: ["Pelvic floor muscle (Kegel) exercises & bladder training + lifestyle measures; for urge/OAB: Antimuscarinic (Oxybutynin or Tolterodine PO) • Route: Behavioral/PO • Duration: 4–12 weeks initial trial."],
+        secondLine: ["Specialist urogynecology/urology evaluation for refractory stress/urge UI, urodynamics, or local/procedural options • Route: Behavioral/Specialist • Duration: Per evaluation."],
+        surgical: "Mid-urethral sling / pelvic floor or urologic surgery for persistent bothersome stress UI or anatomical/overflow causes after conservative care.",
+        nutrition: "Moderate caffeine, alcohol, and carbonated/acidic drinks; prevent constipation with fiber and fluids.",
+        nonPharm: "Scheduled toileting, weight reduction if overweight, pelvic floor physiotherapy, and skin barrier care."
+      },
+      urolithiasis: {
+        title: "9.7. UROLITHIASIS/NEPHROLITHIASIS",
+        pages: "Page 564",
+        clues: "Severe colicky flank-to-groin pain, hematuria, nausea/vomiting, or costovertebral angle tenderness; check for fever/sepsis or obstruction.",
+        rationale: "Provide prompt analgesia, hydration/medical expulsive therapy for uncomplicated stones, and urgent drainage/urology care if infected or obstructing.",
+        firstLine: ["NSAID (Diclofenac or Ibuprofen) or Paracetamol/Opioid for acute renal colic + IV/PO hydration + Tamsulosin (0.4 mg PO daily) as medical expulsive therapy for distal ureteral stones when appropriate • Route: PO/IM/IV • Duration: Acute pain control & up to 2–4 weeks expulsive trial."],
+        secondLine: ["Antibiotics if concurrent UTI/pyelonephritis; urology referral for stones >5–10 mm, intractable pain, or persistent obstruction • Route: PO/IV/Urologic • Duration: Per clinical course."],
+        surgical: "URGENT decompression (stent/nephrostomy) if obstructing stone with infection/sepsis or AKI; ESWL, ureteroscopy, or PCNL for non-passing/large stones.",
+        nutrition: "High fluid intake to achieve ≥2 L urine output/day; avoid excessive sodium and oxalate-rich foods; moderate calcium intake.",
+        nonPharm: "Strain urine to capture stone for analysis, monitor fever/pain/urine output, and return urgently for fever, chills, or anuria."
+      },
+
+      /* ================= CHAPTER 10: RHEUMATOLOGIC DISORDERS (570–593) ================= */
+      ctd_overview: {
+        title: "10.1 OVERVIEW ON CONNECTIVE TISSUE DISEASES",
+        pages: "Page 570",
+        clues: "Multi-system inflammatory features (arthralgia/arthritis, rash, photosensitivity, Raynaud's, serositis, cytopenias, renal/organ involvement) with autoimmune markers.",
+        rationale: "Differentiate connective tissue diseases, rule out infection/malignancy, protect vital organs, and initiate targeted anti-inflammatory/immunosuppressive care.",
+        firstLine: ["NSAIDs or short-term systemic corticosteroids (Prednisolone) for inflammatory flares + organ-specific baseline therapy per confirmed CTD • Route: PO • Duration: Acute flare & specialist-guided tapering."],
+        secondLine: ["Disease-modifying/immunosuppressive agents (e.g., Hydroxychloroquine, Methotrexate, Azathioprine) under rheumatology guidance • Route: PO • Duration: Long-term."],
+        surgical: "Specialist/orthopedic or diagnostic biopsy procedures only when clinically indicated.",
+        nutrition: "Balanced anti-inflammatory diet with adequate calcium and Vitamin D for bone protection.",
+        nonPharm: "Sun protection, joint protection, regular low-impact exercise, smoking cessation, and scheduled organ/lab monitoring."
+      },
+      gout: {
+        title: "10.2 GOUT",
+        pages: "Page 572",
+        clues: "Acute monoarticular painful, hot, swollen, erythematous joint (classically 1st MTP/podagra), tophi, or hyperuricemia; rule out septic arthritis first.",
+        rationale: "Treat acute gout flares immediately with NSAIDs, Colchicine, or corticosteroids (do NOT start/stop urate-lowering drugs abruptly mid-flare without prophylaxis), then manage chronic hyperuricemia.",
+        firstLine: ["Acute Flare: NSAID (Indomethacin, Ibuprofen, or Naproxen) OR Colchicine OR Prednisolone PO (30–40 mg/day x 3–5 days, taper). Chronic/Urate-Lowering: Allopurinol (start low, e.g., 100 mg PO daily, titrate to target uric acid <6 mg/dL, with flare prophylaxis) • Route: PO • Duration: Acute flare 5–10d; Allopurinol long-term."],
+        secondLine: ["Intra-articular corticosteroid injection (after excluding infection) or alternative urate-lowering/rheumatology care if intolerant/refractory • Route: Intra-articular/PO • Duration: Per clinical response."],
+        surgical: "Joint aspiration/arthrocentesis for diagnosis/relief; surgical tophus excision only if ulcerated, infected, or severely disabling.",
+        nutrition: "Limit purine-rich meats/seafood, beer/alcohol, and fructose-sweetened drinks; maintain good hydration and low-fat dairy/balanced diet.",
+        nonPharm: "Rest and cool compress on affected joint during acute flare; continue Allopurinol steadily once initiated and monitor uric acid and RFT."
+      },
+      osteoarthritis: {
+        title: "10.3. OSTEOARTHRITIS",
+        pages: "Page 578",
+        clues: "Activity-related joint pain (knees, hips, hands, spine), brief morning stiffness (<30 min), crepitus, bony enlargement, without prominent systemic signs.",
+        rationale: "Prioritize core non-pharmacological therapy (exercise, weight loss, joint protection) paired with topical/oral analgesics as needed.",
+        firstLine: ["Paracetamol (regular/PRN) or Topical NSAID (Diclofenac gel, especially knee/hand) or Oral NSAID (Ibuprofen/Diclofenac with GI/renal/CV caution) + physiotherapy/strengthening • Route: Topical/PO • Duration: Symptom-guided."],
+        secondLine: ["Intra-articular corticosteroid injection for painful knee flares or orthopedic evaluation for end-stage disabling OA • Route: Intra-articular/Orthopedic • Duration: As indicated."],
+        surgical: "Joint arthroplasty (knee/hip replacement) or orthopedic referral for severe refractory pain and functional disability despite conservative care.",
+        nutrition: "Weight loss if overweight/obese (significantly reduces knee/hip load) and balanced bone-healthy diet.",
+        nonPharm: "Quadriceps/joint strengthening, low-impact aerobic exercise (walking/swimming), heat/cold packs, and assistive devices/bracing."
+      },
+      sle: {
+        title: "10.4 SYSTEMIC LUPUS ERYTHEMATOUS (SLE) (LUPUS)",
+        pages: "Page 581",
+        clues: "Malar/discoid rash, photosensitivity, oral ulcers, non-erosive arthritis, serositis, nephritis (proteinuria/hematuria), cytopenias, or neuropsychiatric lupus with ANA/anti-dsDNA.",
+        rationale: "Give Hydroxychloroquine to nearly all SLE patients unless contraindicated, control flares with corticosteroids, and add immunosuppressants for major organ/lupus nephritis involvement.",
+        firstLine: ["Hydroxychloroquine (PO daily with baseline/periodic eye check) + NSAIDs/low-dose Prednisolone for mild flares; higher-dose Prednisolone / pulse IV Methylprednisolone for severe/organ flares • Route: PO/IV • Duration: Long-term maintenance & flare tapering."],
+        secondLine: ["Azathioprine or Mycophenolate Mofetil or Cyclophosphamide for lupus nephritis or refractory organ disease under rheumatology/nephrology care • Route: PO/IV • Duration: Long-term."],
+        surgical: "Renal biopsy when staging lupus nephritis; specialist/surgical care only for specific complications.",
+        nutrition: "Balanced diet with calcium and Vitamin D supplementation; low-salt diet if hypertensive/nephritic.",
+        nonPharm: "Strict broad-spectrum sunscreen/photoprotection, avoid smoking, screen for infections/vaccination needs, and monitor BP, urinalysis, RFT, and CBC."
+      },
+      raynaud: {
+        title: "10.5. RAYNAUD’S PHENOMENON",
+        pages: "Page 585",
+        clues: "Episodic cold- or stress-induced color changes of digits (pallor → cyanosis → rubor), numbness/tingling; distinguish primary vs secondary (SLE, scleroderma, digital ischemia).",
+        rationale: "Prevent cold exposure and smoking first; use calcium channel blockers (Nifedipine/Amlodipine) when lifestyle measures are insufficient.",
+        firstLine: ["Nifedipine (sustained-release PO) or Amlodipine PO for frequent/painful episodes + strict cold avoidance and warming measures • Route: PO/Lifestyle • Duration: Cold seasons or ongoing."],
+        secondLine: ["Alternative vasodilators or rheumatology evaluation if digital ulcers, necrosis, or underlying CTD signs appear • Route: PO/Specialist • Duration: Per response."],
+        surgical: "Urgent vascular/rheumatology care if digital ischemia/gangrene threatens tissue; surgical sympathectomy rarely considered for refractory cases.",
+        nutrition: "Avoid caffeine/nicotine vasoconstrictors; maintain warm hydration.",
+        nonPharm: "Wear mittens/gloves and warm socks/layers, avoid sudden cold exposure/vibrating tools, and strictly stop smoking."
+      },
+      ra: {
+        title: "10.6 RHEUMATOID ARTHRITIS (RA)",
+        pages: "Page 587",
+        clues: "Symmetric polyarthritis of small joints (MCP, PIP, wrists, MTP) with morning stiffness ≥30–60 min for ≥6 weeks, elevated ESR/CRP, RF/anti-CCP, and joint erosion risk.",
+        rationale: "Start DMARDs early (Methotrexate as anchor therapy) to prevent joint damage, use short-term bridging steroids/NSAIDs for flares, and maintain joint function.",
+        firstLine: ["Methotrexate (once weekly PO with Folic Acid supplementation) + short-term bridging Prednisolone or NSAID for symptom control • Route: PO • Duration: Long-term DMARD therapy."],
+        secondLine: ["Alternative/combination DMARDs (Leflunomide, Sulfasalazine, Hydroxychloroquine) or biologic/targeted therapy via rheumatology if inadequate response • Route: PO/SC/IV • Duration: Long-term."],
+        surgical: "Orthopedic synovectomy, tendon repair, or joint replacement for severe structural joint damage/deformity.",
+        nutrition: "Balanced healthy diet with adequate calcium and Vitamin D; maintain healthy weight.",
+        nonPharm: "Physical and occupational therapy, range-of-motion exercises, joint protection, smoking cessation, and regular CBC/LFT/disease-activity monitoring."
+      },
+
+      /* ================= CHAPTER 11: NEUROLOGICAL DISORDERS (594–632) ================= */
+      dementia: {
+        title: "11.1. DEMENTIA",
+        pages: "Page 594",
+        clues: "Progressive cognitive decline (memory, executive function, language, visuospatial) interfering with daily independence; rule out delirium, depression, B12/TSH/neurosyphilis/HIV.",
+        rationale: "Identify reversible contributors, support cognition/function and caregiver wellbeing, manage behavioral symptoms non-pharmacologically first, and use cholinesterase inhibitors when indicated.",
+        firstLine: ["Donepezil or Rivastigmine or Galantamine (for mild-to-moderate Alzheimer's/dementia per specialist/STG) + structured cognitive/daily routine & caregiver support • Route: PO • Duration: Ongoing per tolerance/benefit."],
+        secondLine: ["Cautious low-dose symptomatic management only for severe agitation/psychosis after non-pharmacological measures fail; neurology/psychiatry follow-up • Route: PO • Duration: Short-term/reviewed."],
+        surgical: "Neurosurgical evaluation only if treatable structural cause (e.g., normal pressure hydrocephalus, subdural hematoma, tumor) is found.",
+        nutrition: "Ensure regular balanced meals, adequate hydration, and assisted feeding when swallowing/memory declines.",
+        nonPharm: "Predictable daily routine, memory aids/labels, home safety (falls/wandering/medications), and caregiver education & respite."
+      },
+      headache: {
+        title: "11.2. HEADACHE",
+        pages: "Page 597",
+        clues: "Primary headaches (migraine with/without aura, tension-type, cluster) vs secondary red flags (thunderclap, fever/stiff neck, papilledema, focal deficit, new onset >50 yrs, trauma/cancer/HIV).",
+        rationale: "Rule out red flags/secondary emergencies immediately; treat acute migraine/tension attacks early and start preventive therapy if frequent or disabling.",
+        firstLine: ["Tension/Mild-Moderate Migraine: Paracetamol or Ibuprofen/Naproxen/Diclofenac (early in attack). Moderate-Severe Migraine: Triptan (e.g., Sumatriptan per STG, avoiding in CAD/uncontrolled HTN) + antiemetic if nauseous. Migraine Prophylaxis: Propranolol or Amitriptyline • Route: PO • Duration: Acute abortive; ≥8–12w prophylaxis trial."],
+        secondLine: ["Alternative migraine acute/preventive agents or urgent neuroimaging/LP/neurology referral if red flags or refractory headache occur • Route: PO/IV/Imaging • Duration: Per diagnosis."],
+        surgical: "Urgent neurosurgical/neurologic intervention if intracranial hemorrhage, mass, hydrocephalus, or abscess is identified.",
+        nutrition: "Stay hydrated, avoid skipped meals, and identify personal dietary triggers (e.g., excess caffeine/alcohol).",
+        nonPharm: "Rest in a dark quiet room during acute migraine, stress/sleep hygiene, and avoid medication overuse headache (<2–3 days/week analgesics)."
+      },
+      movement_disorders: {
+        title: "11.3. MOVEMENT DISORDERS",
+        pages: "Page 609",
+        clues: "Parkinsonism (bradykinesia, resting tremor, rigidity, postural instability), dystonia, chorea, or essential tremor; distinguish idiopathic Parkinson's vs drug-induced parkinsonism.",
+        rationale: "Stop offending dopamine-blocking drugs if drug-induced; treat Parkinson's motor symptoms with Levodopa/Carbidopa (or anticholinergics/dopamine agents per age/STG) and support mobility.",
+        firstLine: ["Levodopa/Carbidopa PO (titrated to functional benefit for Parkinson's); Trihexyphenidyl or Biperiden (for acute dystonia or tremor-predominant/younger Parkinson's without cognitive impairment) • Route: PO/IM • Duration: Ongoing/acute."],
+        secondLine: ["Dose adjustment, adjunct dopaminergic therapy, or neurology referral for motor fluctuations, dyskinesias, or atypical parkinsonism • Route: PO/Neurology • Duration: Ongoing."],
+        surgical: "Neurology/functional neurosurgery evaluation only in selected advanced refractory cases.",
+        nutrition: "Balanced diet; take Levodopa consistently (monitor protein timing if wearing-off occurs) and ensure adequate hydration/fiber.",
+        nonPharm: "Physiotherapy for balance/gait/fall prevention, speech/swallowing evaluation, and occupational therapy."
+      },
+      seizure_epilepsy: {
+        title: "11.4. SEIZURE DISORDER AND EPILEPSY",
+        pages: "Page 615",
+        clues: "Recurrent unprovoked seizures (focal or generalized) vs provoked seizures (hypoglycemia, electrolyte imbalance, CNS infection, stroke, withdrawal, eclampsia); status epilepticus emergency.",
+        rationale: "Terminate prolonged seizures/status epilepticus urgently, treat reversible causes, and start appropriate daily antiseizure medication (ASM) based on seizure type and sex/pregnancy.",
+        firstLine: ["Acute Seizure/Status: Diazepam or Lorazepam IV/rectal + Phenytoin/Phenobarbital loading if ongoing. Maintenance Epilepsy: Carbamazepine or Sodium Valproate (avoid valproate in women of childbearing potential unless no alternative) or Phenobarbital • Route: IV/Rectal/PO • Duration: Acute termination; ≥2 yrs seizure-free maintenance."],
+        secondLine: ["Alternative/add-on ASM or neurology referral for refractory seizures, EEG, or brain MRI • Route: PO/IV • Duration: Long-term."],
+        surgical: "Neurosurgical evaluation if structural lesion (tumor, vascular malformation, mesial temporal sclerosis) or drug-resistant focal epilepsy.",
+        nutrition: "Balanced diet; ensure Folic Acid supplementation in women of childbearing age on ASMs and monitor bone health/Vitamin D.",
+        nonPharm: "Seizure first aid (protect airway/recovery position, never restrain forcefully or insert objects in mouth), avoid triggers (sleep deprivation, alcohol), and ensure strict adherence."
+      },
+      stroke: {
+        title: "11.5. CEREBROVASCULAR DISEASE",
+        pages: "Page 619",
+        clues: "Sudden focal neurologic deficit (hemiparesis, facial droop, aphasia, visual loss, ataxia) or transient ischemic attack; perform urgent non-contrast Brain CT to distinguish ischemic vs hemorrhagic stroke.",
+        rationale: "Stabilize ABCs/oxygen/RBG, obtain urgent Brain CT, start Aspirin (after excluding hemorrhage) and secondary prevention in ischemic stroke, and control severe BP/ICP safely in hemorrhagic stroke.",
+        firstLine: ["Ischemic Stroke/TIA (after CT excludes hemorrhage): Aspirin (loading then daily PO) + Atorvastatin (high-intensity) + BP/glucose control + DVT prophylaxis. Hemorrhagic Stroke: Airway/BP control per protocol, reverse anticoagulation if applicable, and neurosurgical review • Route: PO/IV • Duration: Acute stroke care & lifelong secondary prevention."],
+        secondLine: ["Anticoagulation (e.g., for cardioembolic/AFib stroke at appropriate timing) or carotid/cardiac/neurology workup • Route: PO • Duration: Long-term."],
+        surgical: "Urgent neurosurgical consultation for cerebellar hemorrhage with compression/hydrocephalus, large lobar/ICH evacuation criteria, or decompressive hemicraniectomy.",
+        nutrition: "Perform bedside swallowing/dysphagia screen BEFORE giving oral food/fluids/meds; use NG tube if unsafe to swallow.",
+        nonPharm: "Early rehabilitation/physiotherapy, speech/swallowing therapy, pressure-injury prevention, and stroke risk-factor control (HTN, DM, lipids, AFib, smoking)."
+      },
+      vertigo: {
+        title: "11.6. VERTIGO",
+        pages: "Page 626",
+        clues: "Illusion of spinning/motion with dizziness, nausea/vomiting, or nystagmus; distinguish peripheral (BPPV, vestibular neuritis, labyrinthitis) vs central (stroke/TIA/MS/posterior fossa mass).",
+        rationale: "Rule out central neurologic signs first; use canalith repositioning (Epley) for BPPV and short-term vestibular suppressants for acute severe nausea/vertigo.",
+        firstLine: ["Epley maneuver (for posterior canal BPPV) + short-term Dimenhydrinate or Promethazine or Betahistine (if indicated) for acute severe vertigo/nausea • Route: Positional/PO/IM • Duration: Short course (avoid prolonged vestibular suppressants which delay compensation)."],
+        secondLine: ["Urgent brain imaging/neurology workup if central features are present; ENT/vestibular rehabilitation if recurrent/persistent • Route: Diagnostic/PO • Duration: Per cause."],
+        surgical: "No routine surgery unless specific otologic/neurosurgical pathology is identified.",
+        nutrition: "Maintain oral hydration and light meals once nausea settles; IV fluids if severe vomiting.",
+        nonPharm: "Vestibular rehabilitation exercises, gradual head movements, and fall precautions."
+      },
+      gbs: {
+        title: "11.7. GUILLAIN–BARRÉ SYNDROME (GBS)",
+        pages: "Page 628",
+        clues: "Rapidly progressive, usually symmetric ascending weakness with areflexia/hyporeflexia, paresthesias, often post-infectious; watch closely for respiratory muscle weakness and autonomic instability.",
+        rationale: "Monitor respiratory effort/vital capacity and autonomic BP/HR closely, initiate IVIG or plasma exchange early, and prevent immobility/aspiration complications.",
+        firstLine: ["Intravenous Immunoglobulin (IVIG) OR Plasma Exchange (plasmapheresis) + intensive respiratory/autonomic monitoring + DVT prophylaxis & neuropathic pain relief • Route: IV/SC • Duration: Per IVIG/plasma exchange protocol."],
+        secondLine: ["Mechanical ventilation/ICU transfer if impending respiratory failure or severe autonomic instability occurs • Route: ICU/Ventilatory • Duration: Until respiratory recovery."],
+        surgical: "Tracheostomy only if prolonged mechanical ventilation is required.",
+        nutrition: "Swallowing assessment; enteral/NG feeding if bulbar weakness/dysphagia is present.",
+        nonPharm: "Frequent respiratory/vital sign checks, physical therapy/limb positioning, and pressure-ulcer & DVT prevention."
+      },
+      bells_palsy: {
+        title: "11.8. BELL‘S PALSY",
+        pages: "Page 629",
+        clues: "Acute unilateral lower motor neuron facial nerve weakness/paralysis (affecting forehead and lower face) over <72 hours without other neurologic deficits; protect the eye.",
+        rationale: "Start early oral corticosteroids (Prednisolone) within 72 hours to improve recovery, and protect the cornea aggressively with artificial tears and eye patching/lubrication.",
+        firstLine: ["Prednisolone PO (started within 72 hours of onset, e.g., 60 mg/day for 5 days then taper over 5 days in adults) + frequent lubricating eye drops/artificial tears during day & eye ointment/taping at night • Route: PO/Ophthalmic • Duration: ~10 days steroids; eye care until lid closure recovers."],
+        secondLine: ["Antiviral (Acyclovir/Valacyclovir) may be added with steroids per clinician judgment in severe palsy; ENT/neurology evaluation if atypical or no recovery • Route: PO • Duration: 7 days antiviral if used."],
+        surgical: "Ophthalmology/plastic consultation only if severe corneal exposure/keratitis or persistent facial deformity occurs.",
+        nutrition: "Eat slowly on the unaffected side and maintain oral hygiene.",
+        nonPharm: "Strict eye protection (sunglasses/drops/ointment/lid closure) to prevent corneal ulceration; facial exercises as recovery begins."
+      },
+      low_back_pain: {
+        title: "11.9. LOW BACK PAIN",
+        pages: "Page 630",
+        clues: "Lumbar pain with or without sciatica/radiculopathy; screen urgently for cauda equina (saddle anesthesia, urinary retention/incontinence, progressive leg weakness), infection, fracture, or malignancy.",
+        rationale: "Rule out red flags first; encourage staying active and exercise rather than prolonged bed rest, and use short-term analgesics/NSAIDs.",
+        firstLine: ["Paracetamol or NSAID (Ibuprofen/Diclofenac/Naproxen) short-term + stay active/graded walking & physical therapy • Route: PO • Duration: Short-term flare control."],
+        secondLine: ["Short course muscle relaxant or neuropathic agent (Amitriptyline/Gabapentin/Pregabalin) if radicular pain; imaging/referral if red flags or >4–6 weeks persistent deficits • Route: PO • Duration: Per response."],
+        surgical: "EMERGENCY surgical decompression for cauda equina syndrome; spine surgery evaluation for progressive motor deficit or unstable structural pathology.",
+        nutrition: "Maintain healthy weight and balanced bone-supporting nutrition.",
+        nonPharm: "Avoid prolonged bed rest, practice safe lifting/posture mechanics, and perform core/back strengthening and stretching."
+      },
+
+      /* ================= CHAPTER 12: ONCOLOGY (633–654) ================= */
+      breast_cancer: {
+        title: "12.1 BREAST CANCER",
+        pages: "Page 633",
+        clues: "Painless breast lump, skin dimpling/peau d'orange, nipple retraction/discharge, axillary lymphadenopathy, or abnormal imaging/biopsy.",
+        rationale: "Confirm via triple assessment (clinical exam, imaging, core biopsy/histopathology), stage disease, and coordinate multidisciplinary surgery, systemic therapy, and radiotherapy.",
+        firstLine: ["Multidisciplinary oncology care: Surgery (lumpectomy/mastectomy + axillary staging) ± Systemic therapy (chemotherapy, endocrine therapy such as Tamoxifen/Aromatase inhibitor if HR+, or targeted therapy) & Radiotherapy per stage/receptor status • Route: PO/IV/Surgical • Duration: Per oncology protocol."],
+        secondLine: ["Second-line systemic/palliative oncology therapy and symptom/pain control for recurrent or metastatic disease • Route: PO/IV • Duration: Per oncology plan."],
+        surgical: "Breast-conserving surgery or mastectomy with sentinel lymph node biopsy / axillary dissection as indicated by stage.",
+        nutrition: "High-protein, nutrient-dense diet to support treatment tolerance and prevent weight loss.",
+        nonPharm: "Lymphedema prevention/arm care on affected side, psychosocial counseling, and adherence to follow-up."
+      },
+      cervical_cancer: {
+        title: "12.2 CERVICAL CANCER",
+        pages: "Page 636",
+        clues: "Postcoital or abnormal vaginal bleeding, foul-smelling discharge, pelvic pain, or abnormal VIA/Pap/HPV/biopsy findings.",
+        rationale: "Confirm with histopathology, stage clinically/imaging, and treat early stages with surgery or chemoradiation and locally advanced disease with concurrent chemoradiation.",
+        firstLine: ["Oncology referral for stage-specific treatment: Radical hysterectomy/surgery (early stage) OR Concurrent Chemoradiation (Cisplatin-based chemotherapy + external beam/brachytherapy for locally advanced disease) • Route: Surgical/IV/Radiation • Duration: Per oncology protocol."],
+        secondLine: ["Palliative chemotherapy/radiotherapy and symptom management for advanced/recurrent disease • Route: IV/PO/Palliative • Duration: Per oncology/palliative plan."],
+        surgical: "Hysterectomy/lymphadenectomy in early-stage disease or examination under anesthesia/biopsy for staging.",
+        nutrition: "Maintain iron/protein intake and hydration; address anemia or GI/urinary side effects.",
+        nonPharm: "Psychosocial/sexual health support, vaginal care during/after pelvic radiation, and HPV vaccination/screening awareness."
+      },
+      colorectal_cancer: {
+        title: "12.3 COLORECTAL CANCER",
+        pages: "Page 639",
+        clues: "Change in bowel habits, hematochezia/melena, unexplained iron-deficiency anemia, abdominal pain/mass, weight loss, or obstruction with colonoscopy/biopsy.",
+        rationale: "Confirm by colonoscopy/biopsy, stage disease, resect resectable tumors with appropriate lymphadenectomy, and give adjuvant/neoadjuvant chemotherapy or chemoradiation (rectal) per stage.",
+        firstLine: ["Surgical resection + stage-appropriate Systemic Chemotherapy (e.g., fluoropyrimidine/oxaliplatin regimens per oncology) ± radiation (rectal cancer) • Route: Surgical/IV/PO • Duration: Per oncology staging protocol."],
+        secondLine: ["Alternative systemic regimens or palliative care for metastatic/unresectable disease • Route: IV/PO/Palliative • Duration: Per oncology plan."],
+        surgical: "Colectomy or proctectomy with regional lymph node dissection; urgent surgery if bowel obstruction, perforation, or major bleeding occurs.",
+        nutrition: "Nutritional assessment/supplementation; low-residue diet if partial obstruction or stoma output adjustment needed.",
+        nonPharm: "Stoma care education if colostomy/ileostomy placed, anemia monitoring, and family screening counseling."
+      },
+      hcc: {
+        title: "12.4 HEPATOCELLULAR CARCINOMA",
+        pages: "Page 642",
+        clues: "RUQ pain/mass, weight loss, jaundice, ascites, or decompensation in chronic HBV/HCV/cirrhosis, with triphasic CT/MRI and/or elevated AFP.",
+        rationale: "Assess liver functional reserve (Child-Pugh/performance status) alongside tumor stage; offer curative resection/locoregional options when eligible or supportive/palliative care in advanced liver failure.",
+        firstLine: ["Multidisciplinary hepatobiliary/oncology evaluation for curative resection/locoregional therapy (if early stage & preserved liver function) OR targeted/systemic/supportive care per stage and Child-Pugh status • Route: Surgical/Locoregional/PO/IV • Duration: Per oncology/hepatology plan."],
+        secondLine: ["Symptom-directed palliative care (ascites/diuretics or paracentesis, encephalopathy management, pain/nutrition support) in advanced/decompensated disease • Route: PO/Procedural • Duration: Ongoing."],
+        surgical: "Partial hepatectomy/resection in selected patients with preserved hepatic reserve and no prohibitive portal hypertension.",
+        nutrition: "Small frequent meals, adequate protein/calories (avoiding prolonged fasting), sodium restriction if ascites, and strict alcohol abstinence.",
+        nonPharm: "HBV/HCV control/surveillance, avoid hepatotoxins, and early palliative symptom support."
+      },
+      prostate_cancer: {
+        title: "12.5 PROSTATE CANCER",
+        pages: "Page 645",
+        clues: "Urinary symptoms, bone pain, or abnormal DRE/PSA with prostate biopsy confirmation and staging.",
+        rationale: "Stratify by risk/stage/life expectancy; manage localized disease with active surveillance, prostatectomy, or radiotherapy, and advanced/metastatic disease with androgen deprivation therapy (ADT).",
+        firstLine: ["Stage-based management: Active surveillance or Radical Prostatectomy or Radiotherapy (localized); Androgen Deprivation Therapy (orchidectomy or GnRH agonist/antagonist/antiandrogen) for advanced/metastatic disease • Route: PO/SC/IM/Surgical • Duration: Per stage/ADT protocol."],
+        secondLine: ["Escalated hormonal/chemotherapy or bone-targeted/palliative therapy for castration-resistant or metastatic disease • Route: PO/IV/Palliative • Duration: Per oncology plan."],
+        surgical: "Radical prostatectomy (localized) or bilateral orchidectomy (surgical ADT) where indicated.",
+        nutrition: "Heart-healthy balanced diet and Calcium + Vitamin D supplementation during ADT to protect bone density.",
+        nonPharm: "Weight-bearing exercise, metabolic/bone/CV monitoring on ADT, and urinary/sexual/psychosocial counseling."
+      },
+      ovarian_cancer: {
+        title: "12.6 OVARIAN CANCER",
+        pages: "Page 649",
+        clues: "Persistent abdominal bloating/distension, early satiety, pelvic/abdominal pain, ascites, or adnexal mass with pelvic/abdominal imaging and CA-125/pathology.",
+        rationale: "Perform surgical staging/cytoreductive debulking and platinum/taxane-based chemotherapy per oncology protocols, with multidisciplinary/palliative support.",
+        firstLine: ["Cytoreductive / staging surgery + Platinum-based systemic Chemotherapy (e.g., Carboplatin + Paclitaxel per oncology protocol) • Route: Surgical/IV • Duration: Typically 6 cycles / per oncology plan."],
+        secondLine: ["Second-line chemotherapy or palliative care (ascites drainage, bowel/symptom relief) for recurrent or refractory disease • Route: IV/PO/Palliative • Duration: Per oncology plan."],
+        surgical: "Staging laparotomy and optimal cytoreductive debulking surgery by gynecologic oncology.",
+        nutrition: "Small frequent nutrient-dense meals; address early satiety, ascites, or bowel motility issues.",
+        nonPharm: "Psychosocial support, symptom monitoring, and timely oncology follow-up."
+      },
+
+      /* ================= CHAPTER 13: PSYCHIATRIC DISORDERS (655–673) ================= */
+      anxiety_ptsd_ocd: {
+        title: "13.1. ANXIETY DISORDERS, PTSD AND OCD",
+        pages: "Page 655",
+        clues: "Excessive worry/panic/avoidance (anxiety), intrusive memories/hyperarousal/avoidance after trauma (PTSD), or obsessions/compulsions (OCD) causing distress or impairment.",
+        rationale: "Combine evidence-based psychological therapy (CBT/exposure) with SSRIs (often requiring higher doses/longer duration in OCD), while avoiding routine long-term benzodiazepines.",
+        firstLine: ["SSRI (e.g., Fluoxetine or Sertraline PO) + Cognitive Behavioral Therapy (CBT) / trauma-focused or exposure-response therapy • Route: PO/Psychotherapy • Duration: 6–12+ months after response."],
+        secondLine: ["Alternative SSRI or psychiatric referral for partial/non-response or complex comorbidity • Route: PO/Psychiatry • Duration: Ongoing."],
+        surgical: "No surgical treatment.",
+        nutrition: "Regular balanced meals; limit caffeine, energy drinks, and alcohol which worsen anxiety/panic/sleep.",
+        nonPharm: "Breathing/grounding techniques, regular sleep and exercise, psychoeducation, and family support."
+      },
+      depression: {
+        title: "13.2. DEPRESSIVE DISORDERS",
+        pages: "Page 657",
+        clues: "Persistent depressed mood or anhedonia ≥2 weeks with sleep/appetite/energy changes, guilt/worthlessness, poor concentration, or suicidal thoughts; rule out medical/substance/bipolar causes.",
+        rationale: "Assess suicide risk at every visit, offer psychotherapy and/or an SSRI/antidepressant, monitor early response/activation, and continue for ≥6–9 months after remission.",
+        firstLine: ["SSRI (e.g., Fluoxetine or Sertraline PO) and/or structured psychological therapy (CBT/IPT/problem-solving therapy) + safety plan • Route: PO/Psychotherapy • Duration: At least 6–9 months after symptom remission (longer if recurrent)."],
+        secondLine: ["Alternative antidepressant or psychiatric consultation for inadequate response, severe melancholia/psychosis, or high suicide risk • Route: PO/Psychiatry • Duration: Per specialist."],
+        surgical: "No surgical treatment.",
+        nutrition: "Encourage regular nourishing meals and hydration despite low appetite/energy.",
+        nonPharm: "Behavioral activation, pleasant/daily structure, social/family support, and regular suicide-risk reassessment."
+      },
+      bipolar: {
+        title: "13.3. BIPOLAR SPECTRUM DISORDERS",
+        pages: "Page 660",
+        clues: "Episodes of mania/hypomania (elevated/irritable mood, decreased need for sleep, grandiosity, racing thoughts, impulsivity) alternating with depression or euthymia.",
+        rationale: "Stabilize acute mania/mixed states safely, avoid antidepressant monotherapy which can trigger mania/rapid cycling, and maintain long-term mood stabilization.",
+        firstLine: ["Mood stabilizer or atypical/typical antipsychotic for acute mania/maintenance (e.g., Sodium Valproate, Lithium, or Risperidone/Olanzapine/Haloperidol per STG & clinical status) • Route: PO/IM • Duration: Long-term maintenance."],
+        secondLine: ["Combination mood stabilizer + antipsychotic or psychiatric adjustment for breakthrough episodes or side effects • Route: PO/Psychiatry • Duration: Long-term."],
+        surgical: "No surgical treatment.",
+        nutrition: "Regular sleep and meal schedules; maintain steady hydration and sodium intake if on Lithium.",
+        nonPharm: "Strict sleep protection, relapse warning-sign recognition, substance avoidance, and family psychoeducation."
+      },
+      schizophrenia: {
+        title: "13.4. SCHIZOPHRENIA",
+        pages: "Page 662",
+        clues: "Psychotic symptoms (hallucinations, delusions, disorganized speech/behavior) and/or negative symptoms for ≥1–6 months with functional decline; exclude medical/substance causes first.",
+        rationale: "Start antipsychotic therapy promptly at effective/tolerable doses, monitor extrapyramidal/metabolic side effects, and provide psychosocial rehabilitation and family support.",
+        firstLine: ["Antipsychotic (e.g., Risperidone or Haloperidol or Chlorpromazine PO; short-acting IM only when acute agitation/refusal requires urgent safe control) + psychoeducation • Route: PO/IM • Duration: Long-term maintenance."],
+        secondLine: ["Switch antipsychotic or psychiatric referral (including Clozapine consideration for treatment-resistant schizophrenia) • Route: PO/Psychiatry • Duration: Long-term."],
+        surgical: "No surgical treatment.",
+        nutrition: "Balanced diet; monitor weight, waist, glucose, and lipids during antipsychotic therapy.",
+        nonPharm: "Family psychoeducation, adherence support, social/vocational rehabilitation, and early relapse detection."
+      },
+      suicide_self_harm: {
+        title: "13.5. SUICIDE/SELF-HARM",
+        pages: "Page 668",
+        clues: "Suicidal ideation, intent, plan, or recent self-harm/overdose; assess immediate safety, lethal means access, and underlying depression/psychosis/substance/crisis factors.",
+        rationale: "Treat medical/overdose emergencies immediately, ensure continuous observation/safety, remove access to lethal means, and provide urgent mental health care.",
+        firstLine: ["Immediate medical stabilization (if self-harm/overdose) + continuous safety supervision + urgent psychiatric evaluation & treat underlying condition (e.g., SSRI for depression) • Route: Medical/Psychiatric/PO • Duration: Immediate & ongoing follow-up."],
+        secondLine: ["Inpatient psychiatric admission if high/imminent suicide risk, severe psychosis, or unsafe home environment • Route: Inpatient Psychiatric • Duration: Until acute risk stabilizes."],
+        surgical: "Urgent surgical/wound or toxicology care if physical self-harm or poisoning requires intervention.",
+        nutrition: "Support safe nutrition and hydration once medically stable.",
+        nonPharm: "Remove lethal means (medications, sharp objects, ropes, poisons), build a written safety plan with trusted contacts, and schedule close follow-up."
+      },
+      delirium: {
+        title: "13.6. DELIRIUM",
+        pages: "Page 669",
+        clues: "Acute onset fluctuating disturbance in attention, awareness, and cognition (hyperactive, hypoactive, or mixed), often triggered by infection, hypoxia, metabolic/electrolyte derangement, or drugs/withdrawal.",
+        rationale: "Search for and treat underlying medical/toxic/metabolic causes immediately, use non-pharmacological reorientation first, and reserve low-dose antipsychotics only for severe distressing agitation/safety risk.",
+        firstLine: ["Treat underlying cause (infection, hypoxia, hypoglycemia, electrolytes, drug toxicity/withdrawal) + non-pharmacological reorientation; low-dose Haloperidol ONLY if severe agitation threatens self/staff • Route: Etiology-directed/PO/IM • Duration: Until delirium resolves."],
+        secondLine: ["ICU/specialist care if underlying organ failure, sepsis, or alcohol/sedative withdrawal requires targeted protocols • Route: IV/PO • Duration: Per underlying cause."],
+        surgical: "Address surgical/infectious/obstructive triggers if present.",
+        nutrition: "Encourage safe oral fluids/nutrition and assist with eating/hydration.",
+        nonPharm: "Frequent gentle reorientation (clock/calendar/familiar voices), glasses/hearing aids if used, good lighting/sleep-wake cues, and avoid physical restraints when safe."
+      },
+      substance_disorders: {
+        title: "13.7. SUBSTANCE RELATED DISORDERS",
+        pages: "Page 670",
+        clues: "Hazardous use, dependence, intoxication, or withdrawal (alcohol, khat/stimulants, opioids, cannabis, sedatives); watch for delirium tremens, seizures, or Wernicke encephalopathy.",
+        rationale: "Manage acute intoxication/withdrawal safely (including Thiamine in alcohol use to prevent Wernicke encephalopathy), treat comorbidities, and offer psychosocial relapse prevention.",
+        firstLine: ["Alcohol Withdrawal: Diazepam (symptom-triggered/taper) + Thiamine (IV/IM then PO to prevent Wernicke encephalopathy) + hydration/electrolytes + brief intervention/counseling • Route: PO/IV/IM • Duration: Acute detox & ongoing recovery support."],
+        secondLine: ["Specialist addiction/psychiatric care for complicated withdrawal (delirium tremens, seizures) or relapse prevention • Route: Specialist/PO • Duration: Ongoing."],
+        surgical: "Evaluate trauma, GI bleeding, pancreatitis, or liver disease if clinically indicated.",
+        nutrition: "Give Thiamine BEFORE glucose/high-carb loads in suspected alcohol deficiency; provide thiamine/folate/multivitamin and balanced meals.",
+        nonPharm: "Motivational interviewing, relapse-prevention triggers/coping plan, peer/family support, and ongoing follow-up."
+      },
+
+      /* ================= CHAPTER 14: RESPIRATORY DISORDERS (674–693) ================= */
+      cough: {
+        title: "14.1. COUGH",
+        pages: "Page 674",
+        clues: "Acute (<3 weeks), subacute (3–8 weeks), or chronic (>8 weeks) cough; screen urgently for TB, pneumonia, asthma/COPD, heart failure, GERD, ACE-inhibitor cough, or red flags (hemoptysis, weight loss, night sweats).",
+        rationale: "Investigate and treat the specific underlying cause (e.g., TB screen if ≥2 weeks cough, infection, asthma/COPD, or stop offending ACEi) rather than masking serious disease.",
+        firstLine: ["Treat underlying cause (e.g., TB workup/therapy, respiratory infection treatment, asthma/COPD therapy, or stop ACE inhibitor if causative) + soothing hydration/honey/demulcents • Route: Etiology-specific/PO • Duration: Per underlying cause."],
+        secondLine: ["Chest X-ray, sputum GeneXpert/AFB, spirometry, or specialist referral if persistent/chronic cough or red flags (hemoptysis, weight loss, dyspnea) • Route: Diagnostic/Specialist • Duration: Per workup."],
+        surgical: "Thoracic/specialist referral if structural lung/airway lesion or complication is found.",
+        nutrition: "Maintain good hydration with warm fluids as tolerated.",
+        nonPharm: "Cough hygiene, avoid smoke/dust/irritants, and seek prompt TB/medical evaluation if cough lasts ≥2 weeks."
+      },
+      obstructive_lung: {
+        title: "14.2. OBSTRUCTIVE LUNG DISEASES",
+        pages: "Page 675",
+        clues: "Wheezing, shortness of breath, chest tightness, or chronic cough/sputum with variable airflow limitation (Asthma) or persistent airflow limitation often with smoking/biomass exposure (COPD).",
+        rationale: "Treat acute exacerbations with bronchodilators, systemic corticosteroids, and controlled oxygen (target SpO2 ~88–92% in COPD/hypercapnic risk), and maintain controller inhalers.",
+        firstLine: ["Acute Exacerbation: Inhaled Salbutamol (nebulized/MDI+spacer) + Prednisolone PO (or Hydrocortisone IV) + controlled Oxygen. Asthma Maintenance: Low-dose ICS or ICS-Formoterol + SABA PRN. COPD Maintenance: Bronchodilator (LAMA/LABA) ± ICS per exacerbation risk • Route: Inhalation/PO/IV • Duration: Exacerbation 5–7d; maintenance long-term."],
+        secondLine: ["Ipratropium, Magnesium Sulfate (severe acute asthma), antibiotics if bacterial exacerbation criteria met, or pulmonology care • Route: Inhalation/IV/PO • Duration: Per severity."],
+        surgical: "No routine surgery; urgent airway/ICU support if impending respiratory failure.",
+        nutrition: "Small frequent high-calorie meals if breathless; maintain hydration.",
+        nonPharm: "Inhaler technique check & spacer use, written asthma/COPD action plan, smoking/biomass smoke cessation, and influenza/pneumococcal vaccination."
+      },
+      pneumonia_ch14: {
+        title: "14.3. PNEUMONIA",
+        pages: "Page 692",
+        clues: "Fever, cough with sputum, pleuritic chest pain, tachypnea/dyspnea, crackles/consolidation, and CXR infiltrate; assess severity (CURB-65 / respiratory distress / SpO2).",
+        rationale: "Give oxygen if hypoxic, start prompt empiric antibiotics covering typical and atypical respiratory pathogens based on severity, and monitor response within 48–72 hours.",
+        firstLine: ["Outpatient: Amoxicillin or Amoxicillin-Clavulanate or Doxycycline/Azithromycin PO. Inpatient/Severe: Ceftriaxone or Ampicillin + Azithromycin/Doxycycline IV/PO + Oxygen if SpO2 <90% • Route: PO/IV/Inhalation • Duration: 5–7+ days per clinical response."],
+        secondLine: ["Broader/escalated IV antibiotics or ICU transfer if severe pneumonia, septic shock, or pleural effusion/empyema develops • Route: IV • Duration: 7–14 days."],
+        surgical: "Chest tube drainage/thoracic surgery consultation if parapneumonic effusion/empyema or abscess requires drainage.",
+        nutrition: "Maintain hydration and high-protein/calorie intake as tolerated.",
+        nonPharm: "Monitor RR, SpO2, BP, PR, Temp, encourage deep breathing, and avoid smoking."
+      },
+      bronchiectasis: {
+        title: "14.4. BRONCHIECTASIS",
+        pages: "Page 692",
+        clues: "Chronic cough with daily purulent sputum production, recurrent respiratory infections, crackles/clubbing, and CT/CXR airway dilation/thickening.",
+        rationale: "Focus on daily airway clearance/physiotherapy, treat acute bacterial exacerbations with antibiotics (including Pseudomonas risk assessment), and prevent exacerbations.",
+        firstLine: ["Daily chest physiotherapy / airway clearance + bronchodilator/inhaled therapy if helpful; Acute Exacerbation: targeted oral/IV antibiotic (e.g., Amoxicillin-Clavulanate or Ciprofloxacin per sputum/risk) • Route: PO/IV/Physiotherapy • Duration: 7–14 days for exacerbations; daily clearance ongoing."],
+        secondLine: ["Sputum culture-guided antibiotics, IV therapy for severe exacerbations, or pulmonology/thoracic evaluation for recurrent hemoptysis • Route: IV/PO • Duration: Per culture/severity."],
+        surgical: "Thoracic surgery or bronchial artery embolization in selected localized disease or massive/recurrent hemoptysis.",
+        nutrition: "Maintain good hydration (helps thin secretions) and high-calorie, high-protein diet.",
+        nonPharm: "Daily postural drainage/huff-coughing/physiotherapy, smoking cessation, and annual influenza/pneumococcal vaccination."
+      },
+
+      /* ================= CHAPTER 15: EMERGENCY CONDITIONS (694–722) ================= */
+      triage: {
+        title: "15.1. TRIAGE IN THE EMERGENCY DEPARTMENT",
+        pages: "Page 694",
+        clues: "Incoming emergency presentation requiring rapid sorting by acuity (Red/Immediate resuscitation vs Yellow/Urgent vs Green/Non-urgent) using ABCDE and vitals.",
+        rationale: "Identify life-threatening airway, breathing, circulation, or disability emergencies immediately and move Red-tag patients straight to resuscitation without waiting in line.",
+        firstLine: ["Immediate ABCDE rapid assessment, vital signs + SpO2 + RBG, IV access, and direct transfer to resuscitation bay for Red/emergent cases • Route: Immediate Triage/Resuscitation • Duration: <2–5 minutes triage."],
+        secondLine: ["Timely reassessment of Yellow-tag patients so deterioration is caught early • Route: Emergency Nursing/MD • Duration: Continuous."],
+        surgical: "Immediate trauma/surgical activation for Red-tag surgical/hemorrhagic/trauma emergencies.",
+        nutrition: "Keep NPO until emergent airway/GI/surgical status is evaluated.",
+        nonPharm: "Clear emergency flow, infection-control precautions, and rapid family/team communication."
+      },
+      general_emergencies: {
+        title: "15.2. GENERAL APPROACHES TO EMERGENCIES",
+        pages: "Page 697",
+        clues: "Undifferentiated or acute life-threatening presentation requiring structured primary (ABCDE) and secondary assessment, monitoring, and stabilization.",
+        rationale: "Stabilize Airway, Breathing, Circulation, Disability (AVPU/GCS/RBG), and Exposure/Environment in sequence while addressing reversible threats immediately.",
+        firstLine: ["ABCDE stabilization: Airway suction/patency, Oxygen for hypoxia, IV crystalloid/access, RBG check & dextrose if hypoglycemic, analgesia/antipyretics as appropriate • Route: Airway/IV/PO/Inhalation • Duration: Immediate."],
+        secondLine: ["Targeted diagnostics (CBC, RFT, electrolytes, ECG, imaging) and definitive etiology-specific or ICU/surgical care • Route: IV/PO/Specialist • Duration: Per diagnosis."],
+        surgical: "Urgent surgical, obstetric, or specialist consultation whenever time-critical procedural/surgical intervention is needed.",
+        nutrition: "Keep NPO during acute resuscitation/altered consciousness; resume oral/enteral feeding once safe.",
+        nonPharm: "Continuous monitoring of BP, PR, RR, SpO2, Temp, RBG, and mental status."
+      },
+      resp_failure: {
+        title: "15.3. ACUTE RESPIRATORY FAILURE",
+        pages: "Page 701",
+        clues: "Severe dyspnea, tachypnea or bradypnea, accessory muscle use, cyanosis, exhaustion/confusion, hypoxemia (SpO2 <90%), or hypercapnia/respiratory acidosis.",
+        rationale: "Secure airway/oxygenation immediately, treat reversible causes (bronchospasm, pulmonary edema, pneumonia, pneumothorax, opioid/CNS depression), and ventilate if failing.",
+        firstLine: ["High-flow Oxygen (titrated carefully in COPD) + airway suction/positioning + targeted bronchodilator/diuretic/antibiotic/antidote per cause • Route: Inhalation/IV/PO • Duration: Immediate."],
+        secondLine: ["Non-invasive positive pressure ventilation (NIV) or endotracheal intubation and mechanical ventilation if hypoxemia/hypercapnia/exhaustion persists • Route: NIV/Endotracheal • Duration: Until respiratory stability."],
+        surgical: "Needle/tube thoracostomy immediately if tension pneumothorax or large pneumothorax/hemothorax is present.",
+        nutrition: "NPO during acute distress/intubation; enteral/IV nutrition once stabilized.",
+        nonPharm: "Continuous pulse oximetry, RR, HR, BP, mental status, and ABG/clinical monitoring."
+      },
+      ams_coma: {
+        title: "15.4. ALTERED MENTAL STATUS AND COMA",
+        pages: "Page 702",
+        clues: "Acute confusion, lethargy, stupor, or coma (GCS ≤8); check ABCDE, RBG immediately, pupil/focal exam, fever/meningismus, trauma, toxins/meds, hypoxia, and shock.",
+        rationale: "Protect airway (recovery position/intubation if GCS ≤8), check and correct hypoglycemia immediately, give oxygen/fluids as needed, and investigate/treat underlying CNS, metabolic, infectious, or toxic causes.",
+        firstLine: ["ABCDE + immediate RBG check & Dextrose IV if hypoglycemic + Oxygen if hypoxic + Thiamine IV if alcohol/malnutrition risk + Naloxone if opioid suspected • Route: IV/IM/Inhalation • Duration: Immediate."],
+        secondLine: ["Empiric IV antibiotics for suspected meningitis/sepsis, antiseizure therapy, or urgent Brain CT/neurology/neurosurgery referral • Route: IV/Diagnostic • Duration: Per cause."],
+        surgical: "Urgent neurosurgical evaluation for intracranial mass, hemorrhage, herniation, or traumatic head injury.",
+        nutrition: "Strict NPO while GCS ≤8 or impaired gag/swallow reflex; IV fluids or NG feeding once safe.",
+        nonPharm: "Serial GCS, pupils, vitals, RBG, aspiration precautions, and pressure/eye care."
+      },
+      anaphylaxis: {
+        title: "15.5. ANAPHYLAXIS",
+        pages: "Page 703",
+        clues: "Rapid-onset skin/mucosal urticaria/flushing/angioedema PLUS respiratory compromise (stridor, wheeze, hypoxia) and/or hypotension/shock/GI symptoms after allergen/drug/food/sting exposure.",
+        rationale: "Give IM Epinephrine immediately as first-line lifesaving treatment (do NOT delay for steroids or antihistamines), lay patient flat with legs elevated, give oxygen and IV fluid boluses.",
+        firstLine: ["Epinephrine 1:1000 (1 mg/mL) 0.3–0.5 mg IM into anterolateral thigh (repeat every 5–15 min if needed) + Oxygen + rapid IV crystalloid bolus + supine position with legs elevated • Route: IM/IV/Inhalation • Duration: Immediate & repeat PRN."],
+        secondLine: ["Adjunctive Hydrocortisone IV and Chlorpheniramine/Cetirizine + nebulized Salbutamol for persistent bronchospasm + observation for biphasic reaction • Route: IV/PO/Inhalation • Duration: 6–24h observation."],
+        surgical: "Emergency airway intervention if severe laryngeal/oropharyngeal edema threatens airway.",
+        nutrition: "NPO until airway and hemodynamics are completely stable.",
+        nonPharm: "Stop trigger exposure immediately, monitor BP/HR/RR/SpO2 closely, and give written allergen avoidance & emergency action plan."
+      },
+      cardiac_arrest: {
+        title: "15.6. SUDDEN CARDIAC ARREST",
+        pages: "Page 705",
+        clues: "Sudden unresponsiveness with absent or abnormal (agonal) breathing and no palpable pulse.",
+        rationale: "Start high-quality chest compressions immediately, ventilate/defibrillate (AED/defibrillator) per shockable vs non-shockable rhythm, give Epinephrine per resuscitation protocol, and treat reversible causes (Hs & Ts).",
+        firstLine: ["Immediate high-quality CPR (compressions 100–120/min, minimal interruptions) + Bag-Valve-Mask/airway ventilation + AED/Defibrillation if shockable + Epinephrine IV/IO per ACLS/STG algorithm • Route: CPR/IV/IO/Defibrillation • Duration: Immediate resuscitation cycles."],
+        secondLine: ["Post-resuscitation stabilization: Oxygenation, hemodynamic support, 12-lead ECG, and treatment of reversible causes (hypoxia, hypovolemia, K+, hypothermia, thrombosis, tamponade, toxins) • Route: IV/ICU • Duration: Post-ROSC care."],
+        surgical: "Pericardiocentesis/thoracotomy or emergent intervention if cardiac tamponade, tension pneumothorax, or massive hemorrhage caused arrest.",
+        nutrition: "NPO during resuscitation and immediate post-arrest care.",
+        nonPharm: "Rotate compressor every ~2 minutes to prevent fatigue, minimize pauses in compressions, and debrief/review reversible causes."
+      },
+      hypoglycemia: {
+        title: "15.7. HYPOGLYCEMIA",
+        pages: "Page 706",
+        clues: "Low blood glucose (<70 mg/dL or severe <54 mg/dL) with adrenergic (sweating, tremor, palpitations, anxiety) or neuroglycopenic (confusion, slurred speech, seizures, coma) symptoms.",
+        rationale: "Confirm RBG if possible without delaying treatment in severe/coma cases, give rapid glucose (IV Dextrose if altered/unable to swallow; oral glucose/juice if awake and safe), and recheck RBG in 15 minutes.",
+        firstLine: ["Awake & able to swallow: 15–20 g fast-acting oral glucose/sugar/juice then complex snack. Unconscious/seizing/unable to swallow: IV 40% or 50% Dextrose (or 10% Dextrose) per STG protocol (or Glucagon IM if no IV access); recheck RBG in 15 min • Route: PO/IV/IM • Duration: Immediate & repeat until RBG ≥70–80 mg/dL."],
+        secondLine: ["Continuous 5% or 10% Dextrose IV infusion if recurrent hypoglycemia (e.g., sulfonylurea, insulin, alcohol, hepatic/renal failure) • Route: IV • Duration: Until stable off infusion."],
+        surgical: "No direct surgery unless underlying surgical/endocrine cause is evaluated later.",
+        nutrition: "Give a complex carbohydrate meal/snack once awake and able to swallow safely.",
+        nonPharm: "Recheck RBG every 15–60 minutes until stable, review insulin/sulfonylurea/meal/alcohol causes, and educate patient/family."
+      },
+      shock: {
+        title: "15.8. SHOCK",
+        pages: "Page 707",
+        clues: "Signs of inadequate tissue perfusion: hypotension (SBP <90 or MAP <65 mmHg), tachycardia, tachypnea, cool/clammy or mottled skin, delayed capillary refill, oliguria, or altered mental status.",
+        rationale: "Give high-flow oxygen, establish large-bore IV access, identify shock type (hypovolemic, cardiogenic, distributive/septic, obstructive), give cautious/targeted crystalloid boluses, and start vasopressors or treat specific cause.",
+        firstLine: ["Oxygen + IV crystalloid bolus (0.9% NaCl or Ringer's Lactate; use smaller cautious boluses if cardiogenic/pulmonary edema suspected) + treat underlying cause (bleeding control, sepsis antibiotics, anaphylaxis epinephrine) • Route: IV/Inhalation • Duration: Immediate resuscitation."],
+        secondLine: ["Norepinephrine IV infusion if fluid-refractory shock (especially septic shock) to maintain MAP ≥65 mmHg; ICU/specialist care • Route: IV • Duration: Until perfusion/BP stabilized."],
+        surgical: "Immediate surgical or interventional hemorrhage control for hemorrhagic/traumatic shock, or decompression for obstructive shock.",
+        nutrition: "NPO during shock resuscitation; resume enteral/oral feeding once hemodynamically stable.",
+        nonPharm: "Continuous BP/MAP, HR, RR, SpO2, mental status, and hourly urine output (target ≥0.5 mL/kg/hr in adults)."
+      },
+      trauma: {
+        title: "15.9. TRAUMA: GENERAL APPROACH TO TRAUMA PATIENTS",
+        pages: "Page 710",
+        clues: "Injury from road traffic crash, fall, assault, blast, or burns; assess ABCDE with cervical spine protection when indicated, external hemorrhage, chest/abdomen/pelvis/limb injuries, and GCS.",
+        rationale: "Follow ATLS/STG trauma ABCDE: control life-threatening bleeding immediately, maintain airway/C-spine and breathing/oxygenation, resuscitate circulation carefully, expose/log-roll, and perform rapid trauma imaging/surgery.",
+        firstLine: ["Direct pressure/tourniquet for severe external bleeding + Airway & C-spine protection + Oxygen + IV crystalloid/blood resuscitation + Analgesia & Tetanus prophylaxis • Route: Direct/IV/IM/PO • Duration: Immediate trauma resuscitation."],
+        secondLine: ["Focused trauma imaging (FAST/CXR/pelvis/CT) and blood transfusion/massive transfusion protocol if significant hemorrhage • Route: IV/Transfusion/Diagnostic • Duration: Acute trauma care."],
+        surgical: "Urgent trauma/orthopedic/neurosurgical intervention for uncontrolled hemorrhage, tension/open pneumothorax, hemothorax, unstable pelvis, acute abdomen/hollow viscus injury, or open/neurovascular limb injury.",
+        nutrition: "NPO until trauma/surgical/airway evaluation is complete.",
+        nonPharm: "Prevent hypothermia (warm blankets/fluids), log-roll carefully with spine precautions, and serial neuro/vascular/vital checks."
+      },
+      poisoning: {
+        title: "15.10. POISONING AND OVERDOSE",
+        pages: "Page 714",
+        clues: "Suspected ingestion, inhalation, or dermal exposure to medications, organophosphates/pesticides, household chemicals, alcohol/methanol, or illicit/over-the-counter drugs with toxidrome/GI/CNS/cardiopulmonary signs.",
+        rationale: "Stabilize ABCDE/RBG first, decontaminate (remove clothes/wash skin; activated charcoal only if safe, within window, and airway protected — NEVER induce emesis), give specific antidotes when indicated, and support organ function.",
+        firstLine: ["ABCDE + RBG + decontamination (skin/eye wash, remove contaminated clothing; Activated Charcoal PO if appropriate & airway protected) + specific antidote where indicated (e.g., Atropine/Pralidoxime for organophosphate, Naloxone for opioids, N-acetylcysteine for paracetamol) • Route: IV/IM/PO/Topical • Duration: Per toxin/antidote protocol."],
+        secondLine: ["ICU/respiratory/hemodynamic support, serial labs/ABG/ECG/organ monitoring, or specialist toxicology/dialysis for severe toxins (e.g., methanol/salicylates) • Route: IV/ICU • Duration: Until toxin cleared & stable."],
+        surgical: "Surgical/endoscopic care only if corrosive perforation or specific surgical complication occurs.",
+        nutrition: "NPO if altered mental status/vomiting/corrosive injury; resume oral intake once safe.",
+        nonPharm: "Continuous cardiac/respiratory/neurologic monitoring, safe disposal of remaining toxin, and psychiatric/self-harm assessment once medically cleared."
+      },
+      environmental: {
+        title: "15.11. ENVIRONMENTAL EMERGENCIES",
+        pages: "Page 722",
+        clues: "Heat-related illness (heat exhaustion/heatstroke with hyperthermia & CNS dysfunction), hypothermia, near-drowning/submersion, electrical/lightning injury, or envenomation.",
+        rationale: "Move patient out of hazardous environment, stabilize ABCDE, rapidly cool hyperthermia (heatstroke) or rewarm hypothermia safely, and treat organ/wound/envenomation complications.",
+        firstLine: ["Heatstroke: Rapid active cooling (cool water spray/wet sheets/ice packs/evaporative cooling) + IV fluids + organ/seizure support. Hypothermia: Gentle rewarming + warm IV fluids/airway protection. Envenomation/Drowning/Electrical: Oxygen + IV fluids + wound/tetanus/antivenom or arrhythmia care per protocol • Route: Physical/IV/IM/Inhalation • Duration: Immediate."],
+        secondLine: ["ICU/specialist care for rhabdomyolysis, AKI, coagulopathy, ARDS, arrhythmias, or severe envenomation • Route: IV/ICU • Duration: Per complication."],
+        surgical: "Wound/compartment/burn or surgical care if severe tissue necrosis, compartment syndrome, or trauma accompanies environmental injury.",
+        nutrition: "NPO until alert, normothermic, and able to swallow safely; rehydrate with oral fluids once stable.",
+        nonPharm: "Monitor Temp, BP, HR, RR, SpO2, RBG, urine output, and CK/RFT/electrolytes; prevent re-exposure."
+      }
+    };
+
+    const STORAGE_KEY = "stg4_all_ch8_18_custom_updates_v1";
+    const PIN_KEY = "stg4_all_ch8_18_owner_pin_v1";
+    const USAGE_KEY = "stg4_all_ch8_18_cases_completed_v1";
+    let customWardUpdates = {};
+    let ownerPin = "2026";
+    let casesCompleted = 0;
+    try {
+      const s = localStorage.getItem(STORAGE_KEY);
+      if (s) customWardUpdates = JSON.parse(s);
+      const p = localStorage.getItem(PIN_KEY);
+      if (p) ownerPin = p;
+      const u = localStorage.getItem(USAGE_KEY);
+      if (u) casesCompleted = parseInt(u, 10) || 0;
+    } catch (e) {}
+
+    const state = {
+      demographics: null,
+      vitals: {},
+      cc: "",
+      ccDuration: "",
+      directDiagnosis: "",
+      isDirectTwoPage: false,
+      symptoms: new Set(),
+      invResults: {},
+      invCustomNotes: {},
+      extraInvIds: new Set(),
+      caseCountedThisRun: false
+    };
+
+    function formatDurationClean(dur) { return dur ? String(dur).replace(/,\s*/g, " ").trim() : ""; }
+    function parseBP(bpStr) {
+      if (!bpStr) return null;
+      const m = bpStr.match(/(\d{2,3})\s*\/\s*(\d{2,3})/);
+      return m ? { sbp: parseInt(m[1], 10), dbp: parseInt(m[2], 10) } : null;
+    }
+    function parseNum(str) {
+      if (!str) return null;
+      const m = String(str).match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : null;
+    }
+    function isGiardiasisCase(text) {
+      const t = (text || "").toLowerCase();
+      return t.includes("giardia") || t.includes("giardiasis") || t.includes("lamblia") || t.includes("duodenalis");
+    }
+    function isAmebiasisCase(text) {
+      const t = (text || "").toLowerCase();
+      return t.includes("amebia") || t.includes("amoebia") || t.includes("entamoeba") || t.includes("amebic") || t.includes("amoebic");
+    }
+    function getInvNameById(id) {
+      const f = ALL_SINGLE_INVESTIGATIONS.find(i => i.id === id);
+      return f ? f.name : id;
+    }
+    function getSelectedInvArray(invId) {
+      const v = state.invResults[invId];
+      return Array.isArray(v) && v.length ? v : ["None"];
+    }
+    function flattenInvText(invObj) {
+      const out = [];
+      Object.entries(invObj || {}).forEach(([k, v]) => {
+        const lbl = getInvNameById(k);
+        const arr = Array.isArray(v) ? v : (v ? [v] : []);
+        arr.forEach(opt => { if (opt && opt !== "None") out.push(`${lbl}: ${opt}`); });
+      });
+      return out.join(" | ");
+    }
+    function renderUsageUI() {
+      const pill = document.getElementById("usagePill");
+      if (pill) pill.textContent = `Cases Completed: ${casesCompleted}`;
+      const det = document.getElementById("usageDetailText");
+      if (det) det.textContent = `Current session/device usage count: ${casesCompleted} clinical case(s) completed.`;
+    }
+    function switchView(viewId, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      if (btn) btn.classList.add("active");
+      renderUsageUI();
+    }
+    function showStep(id) {
+      document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+      const t = document.getElementById(id);
+      if (t) t.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function resolveInfectiousDriver(text) {
+      const t = (text || "").toLowerCase();
+      if (isGiardiasisCase(t)) return "id_8_12a_giardiasis";
+      if (isAmebiasisCase(t)) return "id_8_12b_amebiasis";
+      return null;
+    }
+
+    function resolveChapter9To15Key(text, wardKey) {
+      const t = (text || "").toLowerCase();
+      /* Ch. 9: 9.1–9.7 */
+      if (t.includes("9.1") || t.includes("acute kidney") || /\baki\b/.test(t)) return "aki";
+      if (t.includes("9.2") || t.includes("chronic kidney") || /\bckd\b/.test(t)) return "ckd";
+      if (t.includes("9.3") || t.includes("electrolyte") || t.includes("hyperkalemia") || t.includes("hypokalemia") || t.includes("hyponatremia") || t.includes("hypernatremia")) return "electrolytes";
+      if (t.includes("9.4") || t.includes("glomerular") || t.includes("nephrotic") || t.includes("nephritic")) return "glomerular";
+      if (t.includes("9.5") || t.includes("benign prostatic") || /\bbph\b/.test(t) || t.includes("prostatic hyperplasia")) return "bph";
+      if (t.includes("9.6") || t.includes("urinary incontinence") || t.includes("incontinence")) return "urinary_incontinence";
+      if (t.includes("9.7") || t.includes("urolithiasis") || t.includes("nephrolithiasis") || t.includes("kidney stone") || t.includes("renal stone")) return "urolithiasis";
+
+      /* Ch. 10: 10.1–10.6 */
+      if (t.includes("10.1") || t.includes("connective tissue")) return "ctd_overview";
+      if (t.includes("10.2") || t.includes("gout") || t.includes("podagra") || t.includes("hyperuricemia")) return "gout";
+      if (t.includes("10.3") || t.includes("osteoarthritis") || /\boa\b/.test(t)) return "osteoarthritis";
+      if (t.includes("10.4") || t.includes("systemic lupus") || /\bsle\b/.test(t) || t.includes("lupus")) return "sle";
+      if (t.includes("10.5") || t.includes("raynaud")) return "raynaud";
+      if (t.includes("10.6") || t.includes("rheumatoid arthritis") || /\bra\b/.test(t)) return "ra";
+
+      /* Ch. 11: 11.1–11.9 */
+      if (t.includes("11.1") || t.includes("dementia") || t.includes("alzheimer")) return "dementia";
+      if (t.includes("11.2") || t.includes("headache") || t.includes("migraine") || t.includes("tension headache")) return "headache";
+      if (t.includes("11.3") || t.includes("movement disorder") || t.includes("parkinson") || t.includes("dystonia") || t.includes("chorea") || t.includes("tremor")) return "movement_disorders";
+      if (t.includes("11.4") || t.includes("seizure") || t.includes("epilepsy") || t.includes("status epilepticus")) return "seizure_epilepsy";
+      if (t.includes("11.5") || t.includes("cerebrovascular") || t.includes("stroke") || /\btia\b/.test(t) || t.includes("hemiparesis")) return "stroke";
+      if (t.includes("11.6") || t.includes("vertigo") || /\bbppv\b/.test(t)) return "vertigo";
+      if (t.includes("11.7") || t.includes("guillain") || /\bgbs\b/.test(t)) return "gbs";
+      if (t.includes("11.8") || t.includes("bell's palsy") || t.includes("bells palsy") || t.includes("bell‘s palsy")) return "bells_palsy";
+      if (t.includes("11.9") || t.includes("low back pain") || /\blbp\b/.test(t) || t.includes("sciatica")) return "low_back_pain";
+
+      /* Ch. 12: 12.1–12.6 */
+      if (t.includes("12.1") || t.includes("breast cancer")) return "breast_cancer";
+      if (t.includes("12.2") || t.includes("cervical cancer")) return "cervical_cancer";
+      if (t.includes("12.3") || t.includes("colorectal") || t.includes("colon cancer") || t.includes("rectal cancer")) return "colorectal_cancer";
+      if (t.includes("12.4") || t.includes("hepatocellular") || /\bhcc\b/.test(t) || t.includes("liver cancer")) return "hcc";
+      if (t.includes("12.5") || t.includes("prostate cancer")) return "prostate_cancer";
+      if (t.includes("12.6") || t.includes("ovarian cancer")) return "ovarian_cancer";
+
+      /* Ch. 13: 13.1–13.7 */
+      if (t.includes("13.1") || t.includes("anxiety") || /\bptsd\b/.test(t) || /\bocd\b/.test(t) || t.includes("panic")) return "anxiety_ptsd_ocd";
+      if (t.includes("13.2") || t.includes("depress")) return "depression";
+      if (t.includes("13.3") || t.includes("bipolar") || t.includes("mania") || t.includes("manic")) return "bipolar";
+      if (t.includes("13.4") || t.includes("schizophren") || t.includes("psychos")) return "schizophrenia";
+      if (t.includes("13.5") || t.includes("suicid") || t.includes("self-harm") || t.includes("self harm")) return "suicide_self_harm";
+      if (t.includes("13.6") || t.includes("delirium")) return "delirium";
+      if (t.includes("13.7") || t.includes("substance") || t.includes("alcohol") || t.includes("withdrawal") || t.includes("intoxication")) return "substance_disorders";
+
+      /* Ch. 14: 14.1–14.4 */
+      if (t.includes("14.4") || t.includes("bronchiectasis")) return "bronchiectasis";
+      if (t.includes("14.3") || t.includes("pneumonia")) return "pneumonia_ch14";
+      if (t.includes("14.2") || t.includes("obstructive lung") || /\bcopd\b/.test(t) || t.includes("asthma") || t.includes("wheez")) return "obstructive_lung";
+      if (t.includes("14.1") || t.includes("cough")) return "cough";
+
+      /* Ch. 15: 15.1–15.11 */
+      if (t.includes("15.1") || t.includes("triage")) return "triage";
+      if (t.includes("15.3") || t.includes("respiratory failure")) return "resp_failure";
+      if (t.includes("15.4") || t.includes("altered mental") || t.includes("coma") || /\bgcs\b/.test(t)) return "ams_coma";
+      if (t.includes("15.5") || t.includes("anaphylax")) return "anaphylaxis";
+      if (t.includes("15.6") || t.includes("cardiac arrest")) return "cardiac_arrest";
+      if (t.includes("15.7") || t.includes("hypoglycem")) return "hypoglycemia";
+      if (t.includes("15.8") || t.includes("shock")) return "shock";
+      if (t.includes("15.9") || t.includes("trauma") || t.includes("injury")) return "trauma";
+      if (t.includes("15.10") || t.includes("poison") || t.includes("overdose") || t.includes("organophosphate")) return "poisoning";
+      if (t.includes("15.11") || t.includes("environmental") || t.includes("heatstroke") || t.includes("hypothermia") || t.includes("drown") || t.includes("envenom")) return "environmental";
+      if (t.includes("15.2") || t.includes("emergenc") || wardKey === "emergency") return "general_emergencies";
+
+      if (wardKey === "kidney_urinary") return "aki";
+      if (wardKey === "rheumatology") return "ctd_overview";
+      if (wardKey === "neurology") return "stroke";
+      if (wardKey === "oncology") return "breast_cancer";
+      if (wardKey === "psychiatry") return "depression";
+      if (wardKey === "respiratory") return "obstructive_lung";
+      return null;
+    }
+
+    function generateCharacterizingSymptoms(ccText, wardKey) {
+      const c = (ccText || "").toLowerCase();
+      const syms = [];
+      if (isGiardiasisCase(c) || isAmebiasisCase(c) || c.includes("diarr") || c.includes("dysenter") || c.includes("stool") || c.includes("abdom")) {
+        syms.push(
+          "Foul-smelling, greasy/steatorrheic or watery non-bloody diarrhea, bloating & flatulence (Giardiasis)",
+          "Bloody/mucoid stools with abdominal cramps & tenesmus (Amebic Dysentery)",
+          "RUQ pain, fever & tender hepatomegaly (Amebic Liver Abscess)"
+        );
+      }
+      syms.push(
+        "9.1–9.7 Kidney/Urinary: Oliguria/anuria, edema, electrolyte/acid-base signs, hematuria/proteinuria, BPH/incontinence, flank stone pain",
+        "10.1–10.6 Rheum: Connective tissue signs, podagra/gout, OA stiffness, SLE/malar rash, Raynaud's, symmetric RA joint swelling",
+        "11.1–11.9 Neuro: Dementia, headache/migraine, Parkinsonism/tremor, seizure/epilepsy, stroke/TIA, vertigo, GBS, Bell's palsy, low back pain",
+        "12.1–12.6 Oncology: Breast lump, cervical bleeding, colorectal bowel/bleeding change, HCC/RUQ mass, prostate/PSA, ovarian bloating/mass",
+        "13.1–13.7 Psychiatry: Anxiety/PTSD/OCD, depression, bipolar/mania, schizophrenia/psychosis, suicide/self-harm, delirium, substance use/withdrawal",
+        "14.1–14.4 Respiratory: Cough, asthma/COPD wheeze/dyspnea, pneumonia fever/consolidation, bronchiectasis chronic purulent sputum",
+        "15.1–15.11 Emergency: Triage/general emergency, acute respiratory failure, coma/AMS, anaphylaxis, cardiac arrest, hypoglycemia, shock, trauma, poisoning, environmental"
+      );
+      return [...new Set(syms)].slice(0, 14);
+    }
+
+    function generateRelevantInvestigations(ccText, wardKey, symArr) {
+      const text = `${ccText} ${symArr.join(" ")}`.toLowerCase();
+      const ids = [];
+      const add = id => { if (!ids.includes(id)) ids.push(id); };
+
+      if (isGiardiasisCase(text) || isAmebiasisCase(text) || text.includes("diarr") || text.includes("dysenter") || text.includes("stool")) {
+        add("stool"); add("cbc");
+        if (isAmebiasisCase(text) || text.includes("ruq") || text.includes("liver")) { add("surg_imaging"); add("hepatic_lft"); }
+      }
+      if (text.includes("kidney") || text.includes("renal") || /\baki\b/.test(text) || /\bckd\b/.test(text) || text.includes("electrolyte") || text.includes("urin") || text.includes("prostate") || text.includes("stone") || wardKey === "kidney_urinary") {
+        add("renal_rft"); add("urinalysis"); add("surg_imaging"); add("ecg");
+      }
+      if (text.includes("gout") || text.includes("arthritis") || text.includes("lupus") || text.includes("raynaud") || text.includes("connective") || wardKey === "rheumatology") {
+        add("cbc"); add("rheum_panel"); add("renal_rft"); add("surg_imaging");
+      }
+      if (text.includes("stroke") || text.includes("seizure") || text.includes("headache") || text.includes("vertigo") || text.includes("dementia") || text.includes("parkinson") || text.includes("back") || wardKey === "neurology") {
+        add("brain_ct"); add("rbg"); add("ecg"); add("cbc");
+      }
+      if (text.includes("cancer") || text.includes("tumor") || text.includes("mass") || wardKey === "oncology") {
+        add("cbc"); add("hepatic_lft"); add("renal_rft"); add("surg_imaging"); add("rbg");
+      }
+      if (text.includes("cough") || text.includes("asthma") || /\bcopd\b/.test(text) || text.includes("pneumonia") || text.includes("bronchiectasis") || text.includes("respiratory") || wardKey === "respiratory") {
+        add("cxr"); add("sputum_tb"); add("cbc"); add("ecg");
+      }
+      if (text.includes("shock") || text.includes("coma") || text.includes("anaphylax") || text.includes("trauma") || text.includes("poison") || text.includes("overdose") || text.includes("delirium") || text.includes("hypoglycem") || text.includes("cardiac arrest") || wardKey === "emergency") {
+        add("rbg"); add("ecg"); add("renal_rft"); add("cbc"); add("surg_imaging");
+      }
+      if (!ids.length) { add("renal_rft"); add("cbc"); add("rbg"); add("cxr"); }
+      state.extraInvIds.forEach(add);
+      return ALL_SINGLE_INVESTIGATIONS.filter(i => ids.includes(i.id));
+    }
+
+    function buildSafetyAlerts(vitals, text) {
+      const alerts = [];
+      const bp = parseBP(vitals?.bp || "");
+      const pr = parseNum(vitals?.pr || "");
+      const rr = parseNum(vitals?.rr || "");
+      const temp = parseNum(vitals?.temp || "");
+      const spo2 = parseNum(vitals?.spo2 || "");
+      if (isAmebiasisCase(text) && (text.includes("liver") || text.includes("ruq") || text.includes("perforation") || text.includes("peritonitis"))) {
+        alerts.push("AMEBIC LIVER ABSCESS / PERFORATION ALERT: Monitor for abscess rupture, peritonitis, or sepsis; ensure tissue therapy + luminal eradication.");
+      }
+      if (spo2 !== null && spo2 < 90) alerts.push(`HYPOXIA ALERT (SpO2 ${spo2}%): Administer supplemental oxygen immediately.`);
+      if (bp && (bp.sbp >= 180 || bp.dbp >= 120)) alerts.push(`SEVERE HYPERTENSION ALERT (BP ${vitals.bp} mmHg): Screen urgently for target-organ damage.`);
+      if (temp !== null && temp >= 38.5) alerts.push(`HIGH FEVER ALERT (Temp ${temp}°C): Check for infection/sepsis/dehydration.`);
+      if (pr !== null && pr > 110) alerts.push(`TACHYCARDIA ALERT (PR ${pr} bpm): Evaluate for dehydration, fever, anemia, or shock.`);
+      if (rr !== null && rr > 24) alerts.push(`TACHYPNEA ALERT (RR ${rr}/min): Evaluate for hypoxia, acidosis, or respiratory distress.`);
+      return alerts;
+    }
+
+    function buildClinicalPlan(wardKey, ccText, durationText, symArr, invObj, customNotesObj, demo, vitals, isDirectMode = false) {
+      const cleanDur = formatDurationClean(durationText);
+      const customVals = Object.values(customNotesObj || {}).filter(v => v && v.trim()).join(" ");
+      const invVals = flattenInvText(invObj);
+      const wt = demo?.weight ? `${demo.weight} kg` : "patient weight (kg)";
+      const chosenDetails = [invVals, customVals].filter(Boolean).join(" • ");
+      const symLead = isDirectMode
+        ? `User-Entered Diagnosis "${ccText}" (2-Page Direct Flow)`
+        : (symArr.length ? `Driven by Signs/Symptoms [${symArr.join("; ")}]` : `Chief Complaint "${ccText}"`);
+      const durLabel = cleanDur || "Duration not specified";
+      const combined = `${ccText} ${cleanDur} ${symArr.join(" ")} ${invVals} ${customVals}`.toLowerCase();
+
+      const infKey = resolveInfectiousDriver(combined);
+      if (infKey && infectiousPlans[infKey]) {
+        const p = infectiousPlans[infKey];
+        return {
+          diagnosis: `${p.diagnosis} — ${symLead} (${chosenDetails || "Ch. 8 Infectious Evaluation"}) (${durLabel})`,
+          clues: p.clues,
+          rationale: p.rationale,
+          firstLine: p.firstLine.map(line => line.replace(/\$\{wt\}/g, wt)),
+          secondLine: p.secondLine.map(line => line.replace(/\$\{wt\}/g, wt)),
+          surgical: p.surgical,
+          nutrition: p.nutrition,
+          nonPharm: p.nonPharm
+        };
+      }
+
+      const c9to15Key = resolveChapter9To15Key(combined, wardKey);
+      if (c9to15Key && chapter9To15Plans[c9to15Key]) {
+        const p = chapter9To15Plans[c9to15Key];
+        return {
+          diagnosis: `Specific Diagnosis (STG ${p.title} • ${p.pages}): ${p.title} — ${symLead} (${chosenDetails || p.pages}) (${durLabel})`,
+          clues: p.clues,
+          rationale: p.rationale,
+          firstLine: p.firstLine.map(line => line.replace(/\$\{wt\}/g, wt)),
+          secondLine: p.secondLine.map(line => line.replace(/\$\{wt\}/g, wt)),
+          surgical: p.surgical,
+          nutrition: p.nutrition,
+          nonPharm: p.nonPharm
+        };
+      }
+
+      return {
+        diagnosis: `Specific Diagnosis (STG 4th Ed.): ${ccText} — ${symLead} (${chosenDetails || "Clinical Evaluation"}) (${durLabel})`,
+        clues: "Chief complaint, duration, vital signs, selected signs/symptoms, and investigation findings.",
+        rationale: "Stabilize ABCDE/vitals/hydration/oxygenation first, evaluate targeted investigations, and initiate etiology-directed STG 4th Ed. therapy.",
+        firstLine: [`Stabilize vitals, hydration, oxygenation, and pain/fever for ${wt}, and initiate targeted first-line STG therapy for ${ccText} • Route: PO/IV as indicated • Duration: Per diagnosis.`],
+        secondLine: [`Escalate therapy or refer to specialist/inpatient/surgical care if red flags or inadequate response occur • Route: PO/IV/Specialist • Duration: Per response.`],
+        surgical: "Evaluate for urgent surgical, urologic, neurosurgical, or oncology intervention when indicated.",
+        nutrition: "Maintain oral fluids and balanced nutrition as tolerated, or IV/enteral support if unsafe orally.",
+        nonPharm: "Monitor vitals, labs, and warning signs closely; counsel patient and family."
+      };
+    }
+
+    function captureOptionalDemographicsAndVitals() {
+      state.demographics = {
+        age: (document.getElementById("age")?.value || "").trim() || null,
+        weight: (document.getElementById("weight")?.value || "").trim() || null,
+        sex: document.getElementById("sex")?.value || null,
+        ward: document.getElementById("ward")?.value || null
+      };
+      state.vitals = {
+        bp: (document.getElementById("bp")?.value || "").trim(),
+        pr: (document.getElementById("pr")?.value || "").trim(),
+        rr: (document.getElementById("rr")?.value || "").trim(),
+        temp: (document.getElementById("temp")?.value || "").trim(),
+        spo2: (document.getElementById("spo2")?.value || "").trim()
+      };
+    }
+
+    function goDirectPage2() {
+      const dx = (document.getElementById("directDiagnosis")?.value || "").trim();
+      if (!dx) { alert("እባክዎ በራስዎ Diagnosis ያስገቡ።"); return; }
+      captureOptionalDemographicsAndVitals();
+      state.isDirectTwoPage = true;
+      state.directDiagnosis = dx;
+      state.cc = dx;
+      state.ccDuration = formatDurationClean((document.getElementById("directDuration")?.value || "").trim());
+      state.symptoms.clear();
+      state.invResults = {};
+      state.invCustomNotes = {};
+      state.extraInvIds.clear();
+      goStep4();
+    }
+
+    function goStep2() {
+      const cc = (document.getElementById("cc")?.value || "").trim();
+      if (!cc) { alert("እባክዎ Chief Complaint ያስገቡ (ወይም Direct Diagnosis ይጠቀሙ)።"); return; }
+      state.isDirectTwoPage = false;
+      state.directDiagnosis = "";
+      state.cc = cc;
+      state.ccDuration = formatDurationClean((document.getElementById("ccDuration")?.value || "").trim());
+      captureOptionalDemographicsAndVitals();
+      const wardKey = state.demographics?.ward || "";
+      const durSuffix = state.ccDuration ? ` (${state.ccDuration})` : "";
+      document.getElementById("ccContextBanner").textContent = `Chief Complaint${durSuffix}: "${state.cc}" — ምልክቶችን ይምረጡ፦`;
+      const syms = generateCharacterizingSymptoms(state.cc, wardKey);
+      const wrap = document.getElementById("symptomChips");
+      wrap.innerHTML = "";
+      syms.forEach(sym => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.symptoms.has(sym) ? " active" : "");
+        b.textContent = sym;
+        b.onclick = () => {
+          if (state.symptoms.has(sym)) state.symptoms.delete(sym); else state.symptoms.add(sym);
+          b.classList.toggle("active");
+        };
+        wrap.appendChild(b);
+      });
+      showStep("step2");
+    }
+
+    function renderStep3Investigations() {
+      const wardKey = state.demographics?.ward || "";
+      const symArr = [...state.symptoms];
+      const invs = generateRelevantInvestigations(state.cc, wardKey, symArr);
+      document.getElementById("invContextBanner").textContent = `Chief Complaint: "${state.cc}" • Selected Symptoms: ${symArr.join(", ") || "None"}`;
+      const box = document.getElementById("investigationList");
+      box.innerHTML = "";
+      invs.forEach(inv => {
+        state.invResults[inv.id] = getSelectedInvArray(inv.id);
+        if (!state.invCustomNotes[inv.id]) state.invCustomNotes[inv.id] = "";
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<h3>${inv.name}</h3>`;
+        const chips = document.createElement("div");
+        chips.className = "chips";
+        const sync = () => {
+          const cur = getSelectedInvArray(inv.id);
+          chips.querySelectorAll(".chip").forEach(btn => btn.classList.toggle("active", cur.includes(btn.dataset.opt)));
+        };
+        inv.options.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.opt = opt;
+          b.className = "chip" + (getSelectedInvArray(inv.id).includes(opt) ? " active" : "");
+          b.textContent = opt;
+          b.onclick = () => {
+            let arr = [...getSelectedInvArray(inv.id)];
+            if (opt === "None") arr = ["None"];
+            else {
+              arr = arr.filter(x => x !== "None");
+              if (arr.includes(opt)) arr = arr.filter(x => x !== opt); else arr.push(opt);
+              if (!arr.length) arr = ["None"];
+            }
+            state.invResults[inv.id] = arr;
+            sync();
+          };
+          chips.appendChild(b);
+        });
+        const lbl = document.createElement("label");
+        lbl.textContent = "የራስዎን ውጤት / ቁጥር ማስገቢያ (Blank Space)";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.placeholder = inv.placeholder;
+        inp.value = state.invCustomNotes[inv.id] || "";
+        inp.oninput = () => { state.invCustomNotes[inv.id] = inp.value; };
+        card.appendChild(chips);
+        card.appendChild(lbl);
+        card.appendChild(inp);
+        box.appendChild(card);
+      });
+      const shown = new Set(invs.map(i => i.id));
+      const sel = document.getElementById("extraInvSelect");
+      sel.innerHTML = `<option value="">-- Select additional single investigation --</option>`;
+      ALL_SINGLE_INVESTIGATIONS.filter(i => !shown.has(i.id)).forEach(i => {
+        const op = document.createElement("option");
+        op.value = i.id;
+        op.textContent = i.name;
+        sel.appendChild(op);
+      });
+    }
+
+    function addExtraInvestigation() {
+      const id = document.getElementById("extraInvSelect")?.value;
+      if (!id) return;
+      state.extraInvIds.add(id);
+      renderStep3Investigations();
+    }
+
+    function goStep3() {
+      renderStep3Investigations();
+      showStep("step3");
+    }
+
+    function goStep4() {
+      if (!state.caseCountedThisRun) {
+        casesCompleted += 1;
+        state.caseCountedThisRun = true;
+        try { localStorage.setItem(USAGE_KEY, String(casesCompleted)); } catch (e) {}
+        renderUsageUI();
+      }
+      const badge = document.getElementById("step4Badge");
+      if (state.isDirectTwoPage) {
+        badge.textContent = "Page 2 of 2 (Direct Diagnosis) • Treatment & Care Plan";
+        badge.className = "badge badge-direct";
+      } else {
+        badge.textContent = "Step 4 of 4 • STG 4th Ed. Teaching & Clinical Summary";
+        badge.className = "badge";
+      }
+      const cleanDur = formatDurationClean(state.ccDuration);
+      const wardKey = state.demographics?.ward || "auto";
+      const symArr = [...state.symptoms];
+      const invs = generateRelevantInvestigations(state.cc, wardKey, symArr);
+      const activeInv = invs.map(inv => {
+        const sArr = getSelectedInvArray(inv.id).filter(x => x && x !== "None");
+        const c = (state.invCustomNotes[inv.id] || "").trim();
+        if (!sArr.length && !c) return null;
+        return `${inv.name}: ${[sArr.join(", "), c].filter(Boolean).join(" (")}${sArr.length && c ? ")" : ""}`;
+      }).filter(Boolean).join(" | ") || "None";
+
+      const plan = buildClinicalPlan(wardKey, state.cc, cleanDur, symArr, state.invResults, state.invCustomNotes, state.demographics, state.vitals, state.isDirectTwoPage);
+      const combinedText = `${state.cc} ${cleanDur} ${symArr.join(" ")} ${flattenInvText(state.invResults)} ${Object.values(state.invCustomNotes).join(" ")}`.toLowerCase();
+      const alerts = buildSafetyAlerts(state.vitals, combinedText);
+      const alertHtml = alerts.length
+        ? `<div class="alert-box"><strong>Clinical Safety & Danger Signs Alerts:</strong><ul>${alerts.map(a => `<li>${a}</li>`).join("")}</ul></div>`
+        : "";
+      const customNote = customWardUpdates[wardKey]
+        ? `<p><strong>Saved Owner Note (${customWardUpdates[wardKey].title}):</strong> ${customWardUpdates[wardKey].note}</p>`
+        : "";
+      const durText = cleanDur ? ` (${cleanDur})` : "";
+
+      document.getElementById("finalSummary").innerHTML = `
+        ${alertHtml}
+        <h3>Diagnosis</h3>
+        <p><strong>${plan.diagnosis}</strong></p>
+        <p><strong>${state.isDirectTwoPage ? "Entered Diagnosis" : "Chief Complaint"}:</strong> ${state.cc}${durText} • <strong>Ward:</strong> ${wardKey}</p>
+        <p><strong>Selected Signs/Symptoms:</strong> ${symArr.join(", ") || "None"}</p>
+        <p><strong>Selected Investigations & Results:</strong> ${activeInv}</p>
+        <div class="teach-box"><strong>Teaching — Key Clinical Clues:</strong> ${plan.clues}<br/><strong>Evidence & Action Rationale:</strong> ${plan.rationale}</div>
+        ${customNote}
+        <h3>First-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+        <ul>${plan.firstLine.map(x => `<li>${x}</li>`).join("")}</ul>
+        <h3>Second-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+        <ul>${plan.secondLine.map(x => `<li>${x}</li>`).join("")}</ul>
+        <h3>Surgical / Procedural / Emergency Intervention</h3>
+        <ul><li>${plan.surgical}</li></ul>
+        <h3>Nutritional Recommendations</h3>
+        <ul><li>${plan.nutrition}</li></ul>
+        <h3>Non-Pharmacological / Psychosocial / Follow-Up Care</h3>
+        <ul><li>${plan.nonPharm}</li></ul>
+        <div class="final-dx-box"><strong>Final Diagnosis (Summary End):</strong> ${plan.diagnosis}</div>
+        <p class="note-warn">Clinical decision support & teaching tool aligned with Ethiopian STG 4th Ed.; always verify weight, age, pregnancy, allergies, and clinical judgment.</p>
+      `;
+      showStep("step4");
+    }
+
+    function copySummaryText() {
+      const el = document.getElementById("finalSummary");
+      const status = document.getElementById("copyStatusMsg");
+      if (!el) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.innerText.trim()).then(() => {
+          status.textContent = "Clinical summary copied to clipboard.";
+        }).catch(() => { status.textContent = "Select and copy text manually if needed."; });
+      }
+    }
+
+    function resetApp() {
+      state.symptoms.clear();
+      state.invResults = {};
+      state.invCustomNotes = {};
+      state.extraInvIds.clear();
+      state.ccDuration = "";
+      state.directDiagnosis = "";
+      state.isDirectTwoPage = false;
+      state.caseCountedThisRun = false;
+      ["cc", "ccDuration", "directDiagnosis", "directDuration", "copyStatusMsg"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { if (el.tagName === "P") el.textContent = ""; else el.value = ""; }
+      });
+      showStep("step1");
+    }
+
+    function selectPlan(planName) {
+      document.getElementById("planStatus").textContent = `Selected: ${planName}.`;
+    }
+
+    function unlockOwnerPanel() {
+      const pin = (document.getElementById("ownerPinInput")?.value || "").trim();
+      if (pin === ownerPin) {
+        document.getElementById("ownerLockSection").style.display = "none";
+        document.getElementById("ownerEditorSection").style.display = "block";
+        document.getElementById("ownerLockMsg").textContent = "";
+      } else {
+        document.getElementById("ownerLockMsg").textContent = "Invalid Owner PIN.";
+      }
+    }
+
+    function lockOwnerPanel() {
+      document.getElementById("ownerEditorSection").style.display = "none";
+      document.getElementById("ownerLockSection").style.display = "block";
+      document.getElementById("ownerPinInput").value = "";
+    }
+
+    function changeOwnerPin() {
+      const nextPin = (document.getElementById("newOwnerPin")?.value || "").trim();
+      if (nextPin.length < 4) {
+        document.getElementById("adminMsg").textContent = "Enter at least 4 characters for the new Owner PIN.";
+        return;
+      }
+      ownerPin = nextPin;
+      try { localStorage.setItem(PIN_KEY, ownerPin); } catch (e) {}
+      document.getElementById("newOwnerPin").value = "";
+      document.getElementById("adminMsg").textContent = "Owner PIN updated.";
+    }
+
+    function saveAdminStg() {
+      const ward = document.getElementById("admWard").value;
+      const title = document.getElementById("admTitle").value.trim();
+      const note = document.getElementById("admNote").value.trim();
+      if (!title || !note) {
+        document.getElementById("adminMsg").textContent = "Enter both Title and Note.";
+        return;
+      }
+      customWardUpdates[ward] = { title, note, updatedAt: new Date().toISOString() };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customWardUpdates)); } catch (e) {}
+      document.getElementById("adminMsg").textContent = `Saved update for ${ward} (${title}).`;
+      document.getElementById("updateExportSnippet").textContent = JSON.stringify({ standard: "Ethiopian STG 4th Edition", ward, title, note }, null, 2);
+    }
+
+    renderUsageUI();
+  </script>
+</body>
+</html>
